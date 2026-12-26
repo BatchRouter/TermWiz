@@ -25,8 +25,12 @@ jobs:
           ref: 265d79402cb90a19bb01fe2508fc3109f1876eff
           path: .buildwiz
           persist-credentials: false
-      - run: python3 .buildwiz/scripts/app.py test
-      - run: python3 .buildwiz/scripts/app.py all macos ${{ matrix.platform }}
+      - run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup override set 1.101.0
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          cargo test --release --locked --target "$host"
+          python3 .buildwiz/scripts/app.py all macos ${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: macos-${{ matrix.platform }}

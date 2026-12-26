@@ -1,0 +1,34 @@
+"""Check the portable distribution using only its packaged runtime and documents."""
+
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+
+
+def check(archive):
+    with tempfile.TemporaryDirectory(prefix="TermWiz archive ") as tmp:
+        root = Path(tmp)
+        if archive.suffix == ".zip":
+            with zipfile.ZipFile(archive) as package:
+                package.extractall(root)
+        else:
+            with tarfile.open(archive, "r:gz") as package:
+                package.extractall(root, filter="data")
+        for document in ("LICENSE", "NOTICE", "README.md", "THIRD-PARTY-NOTICES.txt"):
+            if not any(path.stat().st_size for path in root.rglob(document)):
+                raise ValueError(f"{document} missing from {archive}")
+        program = "termwiz.exe" if sys.platform == "win32" else "termwiz"
+        binaries = [p for p in root.rglob(program) if p.is_file()]
+        if len(binaries) != 1:
+            raise ValueError(f"Expected one {program} in {archive}")
+        for flag, expected in (("--version", b"termwiz 0.1.0"), ("--list-profiles", b"\t")):
+            output = subprocess.check_output([binaries[0], flag], cwd=root, timeout=30)
+            if expected not in output:
+                raise ValueError(f"Unexpected {flag} output")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]))
