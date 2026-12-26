@@ -12,4 +12,4 @@ Please use GitHub's private vulnerability reporting if available, or contact hel
 - Input lock blocks user input to that pane. It does not isolate a process, block protocol replies or suspend execution.
 - Saved workspaces start new programs. Closing a tab may stop programs and lose unsaved work. Detached and remote processes can survive closing the window.
 
-Downloads are unsigned. Compare the SHA-256 digest to the release manifest. A checksum alone cannot authenticate a compromised release.
+Windows and Linux downloads are unsigned. Mac apps use an ad hoc signature and are not notarized. Compare the SHA-256 digest to the release manifest. A checksum alone cannot authenticate a compromised release.

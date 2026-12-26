@@ -4,11 +4,11 @@ Keep PowerShell, WSL, Bash and other command-line programs side by side in one n
 
 ## Install
 
-Get the [latest release](https://github.com/BatchRouter/TermWiz/releases/latest). These are unsigned portable builds. Check the [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS) before launching.
+Get the [latest release](https://github.com/BatchRouter/TermWiz/releases/latest). Check the [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS) before launching. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and has no Apple notarization.
 
 - **Windows x64** · Extract the [ZIP](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-x64.zip) and open `termwiz.exe`. Use a current Windows 10 or Windows 11 installation with ConPTY.
 - **Linux x64** · Extract the [tar.gz](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.tar.gz) and run `./termwiz` from the extracted folder. Tested on Ubuntu 24.04 with X11. Requires glibc 2.39 or later, a graphical session and OpenGL.
-- **macOS** · Build from source using the instructions below. The native backend supports Unix PTYs. Check the release asset list for binary availability.
+- **macOS** · Extract the [Apple silicon](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-apple-silicon.tar.gz) or [Intel](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-intel.tar.gz) archive. Move TermWiz.app to Applications. Gatekeeper may block the downloaded build. You can also build from source below.
 
 ![Vim editing a Rust program beside its output in a second Bash pane](docs/workspace.png)
 
