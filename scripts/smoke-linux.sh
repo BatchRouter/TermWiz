@@ -106,9 +106,60 @@ key Return
 snap search.png
 key Escape
 key ctrl+shift+w
+if test "${TERMWIZ_EXTENDED:-0}" = 1; then
+command_line 'seq 1 40000; echo ready > bulk.ok'
+for i in {1..120}; do test -f bulk.ok && break; sleep .25; done
+grep ready bulk.ok
+sleep 1
+snap bulk.png
+key ctrl+shift+i
+command_line 'echo fail > should-not-exist'
+test ! -f should-not-exist
+key ctrl+shift+i
+command_line 'echo unlocked > lock.ok'
+grep unlocked lock.ok
+key ctrl+shift+e
+key ctrl+shift+o
+key ctrl+shift+e
+sleep 1
+for n in 1 2 3 4; do
+ command_line "echo \$\$ > pane$n.ok"
+ key ctrl+shift+j
+done
+test "$(cat pane*.ok|sort -u|wc -l)" = 4
+key ctrl+shift+z
+command_line 'stty size > zoom.ok'
+key ctrl+shift+z
+command_line 'stty size > small.ok'
+test "$(cat zoom.ok)" != "$(cat small.ok)"
+snap grid.png
+key ctrl+shift+p
+type 'save workspace'
+key Return
+sleep .5
+type 'Develop'
+key Return
+sleep 1
+snap saved.png
+cat config/TermWiz/settings.json | tail -25
+python3 -c 'import json; d=json.load(open("config/TermWiz/settings.json")); assert d["layouts"][0][0]=="Develop" and len(d["layouts"][0][1][0]["profiles"])==4'
+key ctrl+shift+p
+type 'open workspace'
+key Return
+sleep 1
+snap restored.png
+command_line 'echo $ > restored.ok'
+test -s restored.ok
+if grep -qx "$(cat restored.ok)" pane*.ok; then exit 1; fi
+echo "Extended smoke passed"
+
+for n in {1..4}; do key ctrl+shift+w; done
+for n in {1..3}; do key ctrl+shift+w; done
+fi
 key ctrl+shift+w
 for n in {1..30}; do kill -0 "$pid" 2>/dev/null || break; sleep .25; done
 if kill -0 "$pid" 2>/dev/null; then cat app.log;exit 1;fi
 wait "$pid"
+trap - EXIT
 python3 -c 'import json; assert json.load(open("config/TermWiz/settings.json"))["colors"][0] == [16,19,36]'
 echo "Linux GUI smoke passed"

@@ -55,7 +55,7 @@ cargo clippy --locked --release --all-targets -- -D warnings
 cargo run --release --locked
 ```
 
-For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/release/termwiz.exe` and optionally `-Distribution` with an installed WSL name. On Ubuntu use `xvfb-run -a -s '-screen 0 1360x900x24' bash scripts/smoke-linux.sh target/release/termwiz` with xdotool, Vim, Python 3 and GDK 3 installed.
+For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/release/termwiz.exe -Extended` and optionally `-Distribution` with an installed WSL name. On Ubuntu use `TERMWIZ_EXTENDED=1 xvfb-run -a -s '-screen 0 1360x900x24' bash scripts/smoke-linux.sh target/release/termwiz` with xdotool, Vim, Python 3 and GDK 3 installed.
 
 ## The Wiz family
 

@@ -1,5 +1,5 @@
 # Run the packaged window with a disposable profile. No user settings are touched.
-param([Parameter(Mandatory)][string]$Program, [string]$Distribution)
+param([Parameter(Mandatory)][string]$Program, [string]$Distribution, [switch]$Extended)
 $ErrorActionPreference = 'Stop'
 $programPath = (Resolve-Path -LiteralPath $Program).Path
 $local = $env:LOCALAPPDATA
@@ -13,6 +13,16 @@ try {
   )
   if ($Distribution) {
     $shells += @{name='WSL';exe="$env:SystemRoot\System32\wsl.exe";args=@('-d',$Distribution,'--exec','/bin/sh','-c','echo 42 > result.txt')}
+  }
+  if ($Extended) {
+    $gitBash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
+    if (Test-Path -LiteralPath $gitBash) {
+      $shells += @{name='GitBash';exe=$gitBash;args=@('--noprofile','--norc','-c','echo $((6*7)) > result.txt')}
+    }
+    $pwsh = Join-Path $PSHOME 'pwsh.exe'
+    if (Test-Path -LiteralPath $pwsh) {
+      $shells += @{name='PowerShell7';exe=$pwsh;args=@('-NoLogo','-NoProfile','-NonInteractive','-Command','Set-Content result.txt (6*7)')}
+    }
   }
   foreach ($profile in $shells) {
     $cwd = New-Item -ItemType Directory -Path (Join-Path $dir $profile.name)
