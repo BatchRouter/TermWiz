@@ -1,0 +1,32 @@
+[package]
+name = "termwiz"
+version = "0.1.0"
+edition = "2024"
+description = "A native, customizable terminal workspace for the Wiz family"
+license = "Apache-2.0"
+authors = ["BatchRouter"]
+repository = "https://github.com/BatchRouter/TermWiz"
+publish = false
+
+[workspace]
+
+[dependencies]
+eframe = { version = "=0.34.3", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6", features = ["window"] }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "fdb2364461c7f79d5dd0aa082fb822e2e9635111" }
+alacritty_terminal = { version = "0.26", default-features = false }
+portable-pty = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+rfd = "0.17"
+arboard = {version = "3", default-features = false}
+jiff = "0.2"
+skrifa = {version = "0.40", default-features = false, features = ["std", "autohint_shaping"]}
+anyhow = "1"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = {version = "0.1", default-features = false}
+
+[profile.release]
+strip = "symbols"

@@ -1,0 +1,13 @@
+name: BuildWiz
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, dev]
+permissions:
+  contents: read
+jobs:
+  packages:
+    uses: BatchRouter/BuildWiz/.github/workflows/app.yml@265d79402cb90a19bb01fe2508fc3109f1876eff
+    permissions:
+      actions: read
+      contents: write

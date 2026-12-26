@@ -1,0 +1,15 @@
+name = "TermWiz"
+id = "com.batchrouter.TermWiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+summary = "Work in multiple shells with tabs, panes and searchable history"
+description = "A native Rust terminal for Windows, Linux and macOS with custom shell profiles and local settings."
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
+systems = ["windows-x64", "linux-x64"]
+leave-out = [".ewz", "install.ps1", "install.sh", "-setup.exe", ".deb", ".rpm", ".AppImage"]
+
+[linux]
+categories = "System;TerminalEmulator;"
+
+[windows]
+id = "FA60C884-E6F1-43E3-AD63-38423C7BB714"

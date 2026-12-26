@@ -1,0 +1,6 @@
+TermWiz
+Copyright 2026 BatchRouter
+
+TermWiz uses wiz-base from CoreWiz and wiz-ui from DesignWiz.
+The name of this desktop application is independent of the WezTerm termwiz crate.
+See the third-party notices distributed with the binaries for dependency licenses.
