@@ -4,9 +4,9 @@ Keep PowerShell, WSL, Bash and other command-line programs side by side in one n
 
 ## Install
 
-[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer for v0.1.1](https://github.com/BatchRouter/TermWiz/releases/download/v0.1.1/install.sh)
+[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer](https://github.com/BatchRouter/TermWiz/releases/latest/download/install.sh)
 
-Open the unsigned package in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz` after verifying the download. The optional Unix script checks a pinned archive hash and installs to `~/.local/bin/termwiz` or `~/Applications/TermWiz.app`. It refuses to overwrite an existing installation.
+Open the unsigned package in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz` after verifying the download. The Unix installer checks the downloaded archive against the release’s SHA-256 checksums. On Linux it creates a launcher and installs `~/.local/bin/termwiz`. On macOS it installs `~/Applications/TermWiz.app`. To choose a release, run `sh install.sh --version v0.1.2` or a newer version.
 
 Get the [latest release](https://github.com/BatchRouter/TermWiz/releases/latest). Check the [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS) before launching. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and has no Apple notarization.
 
@@ -71,9 +71,9 @@ For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/rele
 
 ## Website and packaging
 
-Run `python3 scripts/site.py ../DesignWiz` with Python 3.11+ to build the site under `out/site/`. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. DesignWiz supplies the product header, footer, error page, icon and local Inter font. Use the commit pinned in the Pages workflow.
+With BuildWiz and DesignWiz beside this checkout, run `PRODUCT=TermWiz CHECK=scripts/site.py python3 ../BuildWiz/scripts/website.py ../DesignWiz out/site` with Python 3.11+. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. DesignWiz supplies the product header, footer, error page, icon and local Inter font. The Pages workflow uses the DesignWiz revision pinned in BuildWiz.
 
-BuildWiz creates the multi-platform ExeWiz package from the release archives. The standalone `install.sh` is specific to 0.1.1 because it embeds the archive hashes. For a new release, update those pins after building the archives and add the script to the release before finalizing SHA256SUMS.
+BuildWiz creates the multi-platform ExeWiz package from the release archives. BuildWiz generates the Unix installer from `packaging/app.toml` and includes its hash in `SHA256SUMS`. Push a version tag on the tested main commit to publish the packages. Run the website workflow after publication to show the new downloads.
 
 ## License
 
