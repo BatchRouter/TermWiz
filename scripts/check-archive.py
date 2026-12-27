@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import zipfile
 
 
@@ -24,7 +25,8 @@ def check(archive):
         binaries = [p for p in root.rglob(program) if p.is_file()]
         if len(binaries) != 1:
             raise ValueError(f"Expected one {program} in {archive}")
-        for flag, expected in (("--version", b"termwiz 0.1.0"), ("--list-profiles", b"\t")):
+        version = tomllib.loads((Path(__file__).resolve().parents[1] / "Cargo.toml").read_text())["package"]["version"]
+        for flag, expected in (("--version", f"termwiz {version}".encode()), ("--list-profiles", b"\t")):
             output = subprocess.check_output([binaries[0], flag], cwd=root, timeout=30)
             if expected not in output:
                 raise ValueError(f"Unexpected {flag} output")

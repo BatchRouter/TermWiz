@@ -90,9 +90,12 @@ snap commands.png
 key Escape
 key ctrl+comma
 snap profiles.png
-xdotool mousemove 240 277 click 1
+xdotool mousemove --window "$w" 170 209 click 1
 snap colors.png
-xdotool mousemove 485 386 click 1
+xdotool mousemove --window "$w" 450 314 click 1
+sleep .5
+xdotool mousemove --window "$w" 170 290 click 1
+snap frame.png
 sleep 1
 key Escape
 key ctrl+shift+t

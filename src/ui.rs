@@ -195,138 +195,119 @@ impl App {
         let mut action = None;
         let mut launch = None;
         let mut snippet = None;
-        let logo = self.logo.clone();
-        Header::for_app("TermWiz", Some(&logo))
-            .window()
-            .show_inside(ui, |bar| {
-                bar.leading(|ui| {
-                    if self.settings {
-                        if ui.add(Button::quiet(Icon::Back, "Terminal")).clicked() {
-                            action = Some("Settings")
-                        }
-                    } else {
-                        ui.spacing_mut().item_spacing.x = 3.;
-                        if ui.add(Button::primary(Icon::Plus, "New tab")).clicked() {
-                            action = Some("New tab")
-                        }
-                        wiz_ui::button::menu(
-                            ui,
-                            Button::icon(Icon::Code, "Shell profiles"),
-                            |ui| {
-                                ui.set_min_width(245.);
-                                ui.label(
-                                    RichText::new("PROFILES")
-                                        .small()
-                                        .color(wiz_ui::palette(ui.ctx()).muted),
-                                );
-                                egui::ScrollArea::vertical()
-                                    .max_height(380.)
-                                    .show(ui, |ui| {
-                                        for p in self.profiles() {
-                                            ui.horizontal(|ui| {
-                                                if ui
-                                                    .add(Button::quiet(Icon::Code, &p.name))
-                                                    .on_hover_text(p.exe.display().to_string())
-                                                    .clicked()
-                                                {
-                                                    launch = Some((p.clone(), false));
-                                                    ui.close()
-                                                }
-                                                ui.with_layout(
-                                                    Flow::right_to_left(Align::Center),
-                                                    |ui| {
-                                                        if ui
-                                                            .add(Button::icon(
-                                                                Icon::Grid,
-                                                                "Split with this profile",
-                                                            ))
-                                                            .clicked()
-                                                        {
-                                                            launch = Some((p.clone(), true));
-                                                            ui.close()
-                                                        }
-                                                    },
-                                                );
-                                            });
-                                        }
-                                    });
-                                ui.separator();
-                                if ui
-                                    .add(Button::quiet(Icon::Settings, "Manage profiles"))
-                                    .clicked()
-                                {
-                                    self.pages.select("profiles");
-                                    action = Some("Settings");
-                                    ui.close()
-                                }
-                            },
-                        );
-                        if ui.available_width() > 370. {
-                            wiz_ui::button::menu(
-                                ui,
-                                Button::quiet(Icon::Grid, "Split").menu_indicator(),
-                                |ui| {
-                                    for a in [
-                                        "Split right",
-                                        "Split below",
-                                        "Rotate split",
-                                        "Equalize panes",
-                                        "Zoom pane",
-                                        "Next pane",
-                                        "Close pane",
-                                    ] {
-                                        if ui.button(a).clicked() {
-                                            action = Some(a);
+        Header::new(PRODUCT).window().show_inside(ui, |bar| {
+            bar.leading(|ui| {
+                ui.spacing_mut().item_spacing.x = 3.;
+                if ui.add(Button::primary(Icon::Plus, "New tab")).clicked() {
+                    action = Some("New tab")
+                }
+                wiz_ui::button::menu(ui, Button::icon(Icon::Code, "Shell profiles"), |ui| {
+                    ui.set_min_width(245.);
+                    ui.label(
+                        RichText::new("PROFILES")
+                            .small()
+                            .color(wiz_ui::palette(ui.ctx()).muted),
+                    );
+                    egui::ScrollArea::vertical()
+                        .max_height(380.)
+                        .show(ui, |ui| {
+                            for p in self.profiles() {
+                                ui.horizontal(|ui| {
+                                    if ui
+                                        .add(Button::quiet(Icon::Code, &p.name))
+                                        .on_hover_text(p.exe.display().to_string())
+                                        .clicked()
+                                    {
+                                        launch = Some((p.clone(), false));
+                                        ui.close()
+                                    }
+                                    ui.with_layout(Flow::right_to_left(Align::Center), |ui| {
+                                        if ui
+                                            .add(Button::icon(
+                                                Icon::Grid,
+                                                "Split with this profile",
+                                            ))
+                                            .clicked()
+                                        {
+                                            launch = Some((p.clone(), true));
                                             ui.close()
                                         }
-                                    }
-                                },
-                            );
-                        }
-                    }
-                });
-                bar.trailing(|ui| {
+                                    });
+                                });
+                            }
+                        });
+                    ui.separator();
                     if ui
-                        .add(
-                            Button::tab(self.settings, Icon::Settings, "Settings  Ctrl+,")
-                                .icon_only(),
-                        )
+                        .add(Button::quiet(Icon::Settings, "Manage profiles"))
                         .clicked()
                     {
-                        action = Some("Settings")
+                        self.pages.select("profiles");
+                        action = Some("Settings");
+                        ui.close()
                     }
-                    if !self.settings {
-                        if ui
-                            .add(Button::icon(Icon::Search, "Find  Ctrl+Shift+F"))
-                            .clicked()
-                        {
-                            action = Some("Find")
-                        }
-                        wiz_ui::button::menu(ui, Button::icon(Icon::Clipboard, "Snippets"), |ui| {
-                            if self.s.snippets.is_empty() {
-                                ui.label("Save text in Settings → Snippets.");
-                            }
-                            for (name, t) in &self.s.snippets {
-                                if ui.button(name).clicked() {
-                                    snippet = Some(t.clone());
+                });
+                if ui.available_width() > 370. {
+                    wiz_ui::button::menu(
+                        ui,
+                        Button::quiet(Icon::Grid, "Split").menu_indicator(),
+                        |ui| {
+                            for a in [
+                                "Split right",
+                                "Split below",
+                                "Rotate split",
+                                "Equalize panes",
+                                "Zoom pane",
+                                "Next pane",
+                                "Close pane",
+                            ] {
+                                if ui.button(a).clicked() {
+                                    action = Some(a);
                                     ui.close()
                                 }
                             }
-                        });
-                        if ui
-                            .add(if ui.available_width() < 275. {
-                                Button::icon(Icon::Keyboard, "Commands")
-                            } else {
-                                Button::quiet(Icon::Keyboard, "Commands")
-                            })
-                            .on_hover_text("Command palette  Ctrl+Shift+P")
-                            .clicked()
-                        {
-                            action = Some("Command palette")
-                        }
-                    }
-                });
+                        },
+                    );
+                }
             });
+            bar.trailing(|ui| {
+                if ui
+                    .add(Button::tab(self.settings, Icon::Settings, "Settings  Ctrl+,").icon_only())
+                    .clicked()
+                {
+                    action = Some("Settings")
+                }
+                {
+                    if ui
+                        .add(Button::icon(Icon::Search, "Find  Ctrl+Shift+F"))
+                        .clicked()
+                    {
+                        action = Some("Find")
+                    }
+                    wiz_ui::button::menu(ui, Button::icon(Icon::Clipboard, "Snippets"), |ui| {
+                        if self.s.snippets.is_empty() {
+                            ui.label("Save text in Settings → Snippets.");
+                        }
+                        for (name, t) in &self.s.snippets {
+                            if ui.button(name).clicked() {
+                                snippet = Some(t.clone());
+                                ui.close()
+                            }
+                        }
+                    });
+                    if ui
+                        .add(if ui.available_width() < 275. {
+                            Button::icon(Icon::Keyboard, "Commands")
+                        } else {
+                            Button::quiet(Icon::Keyboard, "Commands")
+                        })
+                        .on_hover_text("Command palette  Ctrl+Shift+P")
+                        .clicked()
+                    {
+                        action = Some("Command palette")
+                    }
+                }
+            });
+        });
         if let Some(a) = action {
             self.action(a)
         }
@@ -990,41 +971,46 @@ impl eframe::App for App {
                 return;
             }
         }
+        let editing = self.capture.is_some() || self.editor.is_some();
         if ctx.current_pass_index() == 0 {
             self.keys();
         }
         let palette = wiz_ui::palette(&ctx);
         if !self.focus {
             self.header(ui);
+        } else {
+            wiz_ui::window::edges(ui);
         }
-        if !self.settings && !self.focus {
+        if !self.focus {
             self.strip(ui);
             if self.s.status {
                 self.status(ui);
                 ctx.request_repaint_after(Duration::from_secs(1));
             }
         }
-        if let Some((m, t)) = &self.message
-            && t.elapsed().as_secs() < 5
-        {
-            egui::Panel::bottom("notice")
-                .frame(Frame::new().inner_margin(8).fill(palette.surface))
-                .show_inside(ui, |ui| {
-                    ui.label(m);
-                });
-        }
         egui::CentralPanel::default()
             .frame(Frame::new().fill(palette.bg))
             .show_inside(ui, |ui| {
                 if self.settings {
-                    self.preferences(ui)
-                } else {
-                    self.workspace(ui)
+                    ui.disable();
                 }
+                self.workspace(ui);
             });
+        if self.settings {
+            let close = wiz_ui::settings::SettingsWindow::new()
+                .size(900., 590.)
+                .footer("Changes apply immediately and save on this device.")
+                .keep_open(editing || self.capture.is_some() || self.editor.is_some())
+                .show(&ctx, |ui| self.preferences(ui));
+            if close {
+                self.capture = None;
+                self.settings = false;
+            }
+        }
         if let Some(o) = self.overlay {
             self.popup(ui, o)
         }
+        self.notices.show(&ctx);
         self.menu_open = egui::Popup::is_any_open(&ctx);
         if self.s.history != self.saved.history {
             for p in self.tabs.iter_mut().flat_map(|t| &mut t.panes) {

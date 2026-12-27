@@ -20,6 +20,7 @@ use std::{
     time::{Duration, Instant},
 };
 use wiz_ui::settings::SettingsState;
+const PRODUCT: wiz_ui::Product = wiz_ui::Product::TermWiz;
 const ICON: &[u8] = include_bytes!("../assets/termwiz.png");
 fn main() {
     let mut args = std::env::args_os().skip(1);
@@ -150,7 +151,6 @@ struct App {
     saved: Settings,
     can_save: bool,
     changed: Option<Instant>,
-    logo: egui::TextureHandle,
     profiles: Vec<Profile>,
     wsl: Option<mpsc::Receiver<Vec<Profile>>>,
     tabs: Vec<Tab>,
@@ -168,7 +168,7 @@ struct App {
     regex: bool,
     word: bool,
     find_error: String,
-    message: Option<(String, Instant)>,
+    notices: wiz_ui::Toasts,
     focus: bool,
     quitting: bool,
     fullscreen: bool,
@@ -196,18 +196,8 @@ impl App {
     ) -> Self {
         configure(&ctx, &s);
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
-        let image = eframe::icon_data::from_png_bytes(ICON).unwrap();
-        let logo = ctx.load_texture(
-            "TermWiz",
-            egui::ColorImage::from_rgba_unmultiplied(
-                [image.width as usize, image.height as usize],
-                &image.rgba,
-            ),
-            Default::default(),
-        );
         let mut app = Self {
             ctx,
-            logo,
             saved: s.clone(),
             s,
             can_save: error.is_none(),
@@ -229,7 +219,7 @@ impl App {
             regex: false,
             word: false,
             find_error: String::new(),
-            message: error.map(|m| (m, Instant::now())),
+            notices: Default::default(),
             focus: false,
             quitting: false,
             fullscreen: false,
@@ -238,6 +228,9 @@ impl App {
             drag: None,
             font: PathBuf::new(),
         };
+        if let Some(reason) = error {
+            app.notices.push(wiz_ui::Toast::new(reason).error());
+        }
         app.discover();
         app.top();
         #[cfg(windows)]
@@ -307,7 +300,7 @@ impl App {
             })
     }
     fn notice(&mut self, s: impl Into<String>) {
-        self.message = Some((s.into(), Instant::now()));
+        self.notices.push(wiz_ui::Toast::new(s));
         self.ctx.request_repaint_after(Duration::from_secs(5))
     }
     fn tab(&self) -> &Tab {
@@ -643,8 +636,8 @@ impl App {
 }
 fn configure(ctx: &egui::Context, s: &Settings) {
     if s.shell_theme {
-        wiz_ui::configure_product(ctx, wiz_ui::Product::SpaceWiz)
+        wiz_ui::configure_product(ctx, PRODUCT)
     } else {
-        wiz_ui::configure_product_local(ctx, wiz_ui::Product::SpaceWiz)
+        wiz_ui::configure_product_local(ctx, PRODUCT)
     }
 }

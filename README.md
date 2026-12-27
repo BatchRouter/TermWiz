@@ -4,7 +4,7 @@ Keep PowerShell, WSL, Bash and other command-line programs side by side in one n
 
 ## Install
 
-[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer for v0.1.0](https://github.com/BatchRouter/TermWiz/releases/download/v0.1.0/install.sh)
+[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer for v0.1.1](https://github.com/BatchRouter/TermWiz/releases/download/v0.1.1/install.sh)
 
 Open the unsigned package in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz` after verifying the download. The optional Unix script checks a pinned archive hash and installs to `~/.local/bin/termwiz` or `~/Applications/TermWiz.app`. It refuses to overwrite an existing installation.
 
@@ -32,6 +32,10 @@ Open the shell picker next to **New tab**. Pick a program, or use its grid icon 
 | Focus mode / full screen | Ctrl+Shift+M / F11 |
 
 Use Command for app shortcuts on Mac. Ctrl+C without a selection sends an interrupt on Windows and Linux. Hold Shift to select when a terminal program captures the mouse. Esc closes dialogs or exits focus mode. Commands includes Save workspace, Restart shell, Save transcript and Lock input. Saved workspaces reopen fresh shells, without restoring processes, command history or the current directory of a running shell.
+
+**Settings → Window** controls the shared Wiz appearance. Use **Settings → Colors** for the terminal itself.
+
+![Wiz window controls](docs/frame.png)
 
 ## Features
 
@@ -69,7 +73,7 @@ For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/rele
 
 Run `python3 scripts/site.py` with Python 3.11+ to build the site under `out/site/`. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. CoreWiz supplies the navigation styles and local Inter font.
 
-BuildWiz creates the multi-platform ExeWiz package from the release archives. The standalone `install.sh` is specific to 0.1.0 because it embeds the archive hashes. For a new release, update those pins after building the archives and add the script to the release before finalizing SHA256SUMS.
+BuildWiz creates the multi-platform ExeWiz package from the release archives. The standalone `install.sh` is specific to 0.1.1 because it embeds the archive hashes. For a new release, update those pins after building the archives and add the script to the release before finalizing SHA256SUMS.
 
 ## License
 
