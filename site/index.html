@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TermWiz — A Rust terminal for Windows, Linux and macOS</title>
+  <meta name="description" content="Run PowerShell, WSL, Bash and custom shells side by side in TermWiz. A free, open-source Rust terminal with tabs, split panes and searchable scrollback.">
+  <meta name="theme-color" content="#0b1415">
+  <meta property="og:title" content="TermWiz — Every shell. One workspace.">
+  <meta property="og:image" content="https://batchrouter.github.io/TermWiz/assets/workspace.png">
+  <meta property="og:url" content="https://batchrouter.github.io/TermWiz/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://batchrouter.github.io/TermWiz/">
+  <link rel="icon" href="assets/termwiz.svg">
+  <link rel="stylesheet" href="assets/wiz-shell.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="wiz-chrome wiz-header" data-wiz-product="termwiz">
+  <a class="wiz-skip" href="#main">Skip to content</a>
+  <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+    <a class="wiz-brand" href="./"><img src="assets/termwiz.svg" width="32" height="32" alt="">TermWiz</a>
+    <div class="wiz-nav-links">
+      <a href="#features">Features</a><a href="https://batchrouter.github.io/StartWiz/">Wiz tools</a>
+      <a href="https://github.com/BatchRouter/TermWiz">GitHub</a>
+      <a class="wiz-action" href="#download">Download</a>
+    </div>
+  </nav>
+</header>
+<main id="main">
+  <div class="wash">
+    <section class="frame hero" aria-label="Meet TermWiz">
+      <div>
+        <a class="eyebrow release" href="https://github.com/BatchRouter/TermWiz/releases/tag/v@VERSION@">v@VERSION@ &nbsp; / &nbsp; Public preview ↗</a>
+        <h1>Every shell.<br><em>One workspace.</em></h1>
+        <p>Run PowerShell, WSL, Bash and your own shell profiles side by side in a native Rust terminal.</p>
+        <a class="button" href="@ASSET@TermWiz-Setup.ewz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download .ewz</a>
+        <a href="#download" class="more">All downloads ↓</a>
+        <p class="fine">For <a href="https://github.com/BatchRouter/ExeWiz/releases/latest">ExeWiz 0.5.0+</a> · Windows, Linux and macOS</p>
+      </div>
+      <figure>
+        <a id="zoom" href="assets/workspace.png"><img id="shot" src="assets/workspace.png" width="1100" height="700" alt="Vim editing Rust in one Bash pane beside its output in another"></a>
+        <figcaption>
+          <div id="views" hidden><button aria-pressed="true" data-view="workspace">Split panes</button><button aria-pressed="false" data-view="colors">Color settings</button></div>
+          <a id="full" href="assets/workspace.png">Full size ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+  <section class="frame quick" aria-label="Default keyboard shortcuts">
+    <div><span>New tab</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></div>
+    <div><span>Split right</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>E</kbd></div>
+    <div><span>Find text</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></div>
+    <div><span>Commands</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></div>
+    <p class="fine">On Mac, use Command in place of Ctrl. Remap shortcuts in Settings.</p>
+  </section>
+  <section class="frame block" id="features">
+    <div class="intro">
+      <span class="eyebrow">01 / Field guide</span>
+      <h2>100 features</h2>
+      <p>Pick a default shell, save your pane layout or copy a path from a long build log. Find the controls you need.</p>
+      <div id="filter" hidden>
+        <label for="query">Search features</label>
+        <input id="query" type="search" placeholder="Try “cursor” or “paste”" autocomplete="off">
+        <p class="fine" id="count" role="status"></p>
+      </div>
+      <a href="https://github.com/BatchRouter/TermWiz/blob/main/docs/features.md">Full guide and research ↗</a>
+    </div>
+    <div class="groups">@FEATURES@</div>
+  </section>
+  <section class="frame block" id="download">
+    <div class="intro">
+      <span class="eyebrow">02 / Install</span>
+      <h2>Get TermWiz</h2>
+      <p>Free and open source under Apache 2.0. No account or telemetry. Settings stay on your machine.</p>
+      <a href="@ASSET@SHA256SUMS">SHA-256 checksums ↗</a> · <a href="https://github.com/BatchRouter/TermWiz/releases/tag/v@VERSION@">Release notes ↗</a>
+    </div>
+    <div class="files">
+      <h3>One package for all four builds</h3>
+      <p>Verify the download, then open <a href="@ASSET@TermWiz-Setup.ewz">TermWiz-Setup.ewz</a> in <a href="https://github.com/BatchRouter/ExeWiz/releases/latest">ExeWiz</a> or run this command from your downloads folder.</p>
+      <div class="cmd"><code>ewiz install TermWiz-Setup.ewz</code><button id="copy" hidden>Copy</button></div>
+      <p class="fine">The package and Windows and Linux builds are unsigned. Only install software you trust.</p>
+      <h3>Portable downloads</h3>
+      <div class="row"><strong>Windows</strong><a href="@ASSET@termwiz-windows-x64.zip">x64 ZIP ↓</a><small>Windows 10 or 11 with ConPTY. Extract and open termwiz.exe.</small></div>
+      <div class="row"><strong>Linux</strong><a href="@ASSET@termwiz-linux-x64.tar.gz">x64 tar.gz ↓</a><small>Requires glibc 2.39+, OpenGL and a graphical session. Extract and run ./termwiz.</small></div>
+      <div class="row"><strong>macOS</strong><a href="@ASSET@termwiz-macos-apple-silicon.tar.gz">Apple silicon ↓</a><a href="@ASSET@termwiz-macos-intel.tar.gz">Intel ↓</a><small>Extract TermWiz.app and move it to Applications. Ad hoc signed without notarization. Gatekeeper may block it.</small></div>
+      <p class="fine">Linux and Mac users can also verify and run the <a href="@ASSET@install.sh">Unix installer</a> with <code>sh install.sh --version v@VERSION@</code>.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="frame"><strong>TermWiz</strong><span>© BatchRouter</span><a href="https://batchrouter.github.io/StoreWiz/">StoreWiz</a><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a><a href="https://github.com/BatchRouter/TermWiz/blob/main/SECURITY.md">Security</a><a href="https://github.com/BatchRouter/TermWiz/issues">Report an issue</a></div></footer>
+</body>
+</html>

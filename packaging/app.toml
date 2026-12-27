@@ -6,7 +6,7 @@ summary = "Work in multiple shells with tabs, panes and searchable history"
 description = "A native Rust terminal for Windows, Linux and macOS with custom shell profiles and local settings."
 git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
 systems = ["windows-x64", "linux-x64", "macos-apple-silicon", "macos-intel"]
-leave-out = [".ewz", "install.ps1", "install.sh", "-setup.exe", ".deb", ".rpm", ".AppImage", ".dmg", ".pkg"]
+leave-out = ["install.ps1", "install.sh", "-setup.exe", ".deb", ".rpm", ".AppImage", ".dmg", ".pkg"]
 
 [linux]
 categories = "System;TerminalEmulator;"

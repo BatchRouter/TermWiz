@@ -4,6 +4,10 @@ Keep PowerShell, WSL, Bash and other command-line programs side by side in one n
 
 ## Install
 
+[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer for v0.1.0](https://github.com/BatchRouter/TermWiz/releases/download/v0.1.0/install.sh)
+
+Open the unsigned package in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz` after verifying the download. The optional Unix script checks a pinned archive hash and installs to `~/.local/bin/termwiz` or `~/Applications/TermWiz.app`. It refuses to overwrite an existing installation.
+
 Get the [latest release](https://github.com/BatchRouter/TermWiz/releases/latest). Check the [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS) before launching. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and has no Apple notarization.
 
 - **Windows x64** · Extract the [ZIP](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-x64.zip) and open `termwiz.exe`. Use a current Windows 10 or Windows 11 installation with ConPTY.
@@ -60,6 +64,12 @@ For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/rele
 ## The Wiz family
 
 [CoreWiz](https://github.com/BatchRouter/CoreWiz) supplies per-user paths and atomic saves. [DesignWiz](https://github.com/BatchRouter/DesignWiz) supplies the header, palettes, settings layout, controls, typography and native window integration. [BuildWiz](https://github.com/BatchRouter/BuildWiz) provides packaging metadata, dependency notices and the reusable build workflow. Explore [StartWiz](https://batchrouter.github.io/StartWiz/) and [BatchRouter](https://batchrouter.com).
+
+## Website and packaging
+
+Run `python3 scripts/site.py` with Python 3.11+ to build the site under `out/site/`. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. CoreWiz supplies the navigation styles and local Inter font.
+
+BuildWiz creates the multi-platform ExeWiz package from the release archives. The standalone `install.sh` is specific to 0.1.0 because it embeds the archive hashes. For a new release, update those pins after building the archives and add the script to the release before finalizing SHA256SUMS.
 
 ## License
 
