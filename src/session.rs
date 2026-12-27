@@ -21,6 +21,7 @@ use std::{
     thread,
     time::Instant,
 };
+use wiz_base::terminal::misleading;
 
 #[derive(Default, Clone)]
 pub struct Events(Rc<RefCell<VecDeque<Event>>>);
@@ -261,14 +262,7 @@ impl Session {
             } {
                 match event {
                     Event::Title(t) => {
-                        self.title = t
-                            .chars()
-                            .filter(|c| {
-                                !c.is_control()
-                                    && !matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
-                            })
-                            .take(80)
-                            .collect()
+                        self.title = t.chars().filter(|&c| !misleading(c)).take(80).collect()
                     }
                     Event::ResetTitle => self.title.clear(),
                     Event::PtyWrite(text) => self.send(text),
@@ -371,10 +365,7 @@ pub fn paste_text(text: &str, bracketed: bool) -> String {
     }
 }
 pub fn risky(text: &str) -> bool {
-    text.len() > 512
-        || text
-            .chars()
-            .any(|c| c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'))
+    text.len() > 512 || text.contains(misleading)
 }
 #[cfg(test)]
 mod tests {
@@ -383,6 +374,7 @@ mod tests {
     fn sanitize() {
         assert!(risky("echo 1\n"));
         assert!(risky("\x1b[201~"));
+        assert!(risky("echo \u{200f}1"));
         assert!(!risky("cargo test"));
         assert_eq!(
             paste_text("a\r\nb\x1b[201~\x07", true),

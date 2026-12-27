@@ -2,7 +2,7 @@ use super::*;
 use crate::paint::col;
 use egui::{FontFamily, Frame, RichText, Ui};
 use wiz_ui::{
-    Button, Icon, Slider, checkbox,
+    Button, Icon, Notice, Slider, checkbox,
     settings::{SettingsPage, settings_card as card, settings_view},
     text_edit,
 };
@@ -152,7 +152,7 @@ fn wiz_appearance(ui: &mut Ui) {
                 }
             }
             if let Some(message) = ui.data(|d| d.get_temp::<String>(error)) {
-                ui.colored_label(wiz_ui::palette(ui.ctx()).danger, message);
+                Notice::error(&message).show(ui);
             }
         },
     );
@@ -315,10 +315,8 @@ impl App {
  ui.label("Native Rust terminal with Alacritty, portable-pty, DesignWiz and CoreWiz. No telemetry or automatic session logs.");
  ui.hyperlink_to("Source and feature guide","https://github.com/BatchRouter/TermWiz");
  if let Ok(path)=Settings::path(){ui.label(path.display().to_string());}
- if !self.can_save{ui.colored_label(egui::Color32::LIGHT_RED,"Settings are read-only. Check the settings file and restart.");}
- if ui.add(Button::secondary(Icon::Refresh,"Reset preferences")).clicked()&&ask("Reset preferences?","Restore defaults while keeping your profiles, workspaces and snippets?"){
- let old=std::mem::take(&mut self.s);self.s.custom=old.custom;self.s.layouts=old.layouts;self.s.snippets=old.snippets;configure(&self.ctx,&self.s);self.top();
- }
+ if !self.can_save{Notice::error("Settings are read-only. Check the settings file and restart.").show(ui);}
+ if ui.add(Button::secondary(Icon::Refresh,"Reset preferences")).clicked(){self.question=Some(Question::Reset)}
  });}
  }
  });
@@ -509,7 +507,6 @@ impl App {
                             if ui
                                 .add(Button::icon(Icon::Trash, "Delete profile"))
                                 .clicked()
-                                && ask("Delete profile?", &p.name)
                             {
                                 remove = Some(i)
                             }
@@ -524,10 +521,8 @@ impl App {
             },
         );
         self.editor = editor;
-        if let Some(i) = remove
-            && self.s.custom.remove(i).name == self.s.default
-        {
-            self.s.default.clear()
+        if let Some(i) = remove {
+            self.question = Some(Question::DeleteProfile(i))
         }
         if let Some(p) = start {
             self.new_tab(p)

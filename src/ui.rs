@@ -2,7 +2,7 @@ use super::*;
 use crate::paint::col;
 use egui::{Align, Frame, Layout as Flow, Margin, Rect, RichText, Ui, pos2, vec2};
 use input::ACTIONS;
-use wiz_ui::{Button, Header, Icon};
+use wiz_ui::{Button, Dialog, Header, Icon, SearchField};
 fn short(text: &str, n: usize) -> String {
     if text.chars().count() > n {
         format!("{}…", text.chars().take(n).collect::<String>())
@@ -12,6 +12,10 @@ fn short(text: &str, n: usize) -> String {
 }
 impl App {
     fn keys(&mut self) {
+        // The dialog has the keyboard.
+        if self.question.is_some() {
+            return;
+        }
         let events = self.ctx.input(|i| i.events.clone());
         if self.settings {
             if let Some(name) = self.capture.clone() {
@@ -56,6 +60,10 @@ impl App {
             return;
         }
         for event in events {
+            // What follows a paste that is being asked about is not sent past it.
+            if self.question.is_some() {
+                return;
+            }
             match event {
                 Event::Key {
                     key,
@@ -183,12 +191,7 @@ impl App {
                 })
                 .collect::<Vec<_>>()
                 .join(" ");
-            if ask(
-                "Insert file paths?",
-                &format!("Check quoting for this shell before pressing Enter.\n\n{quoted}"),
-            ) {
-                self.paste(quoted)
-            }
+            self.question = Some(Question::Insert(quoted))
         }
     }
     fn header(&mut self, ui: &mut Ui) {
@@ -418,16 +421,17 @@ impl App {
                                     ui.id().with(("close", i)),
                                     egui::Sense::click(),
                                 );
-                                ui.painter().text(
-                                    close.rect.center(),
-                                    egui::Align2::CENTER_CENTER,
-                                    "×",
-                                    egui::FontId::proportional(17.),
-                                    if close.hovered() {
-                                        palette.text
-                                    } else {
-                                        palette.muted
-                                    },
+                                let color = if close.hovered() {
+                                    palette.text
+                                } else {
+                                    palette.muted
+                                };
+                                wiz_ui::icons::paint(
+                                    ui.painter(),
+                                    Rect::from_center_size(close.rect.center(), vec2(14., 14.)),
+                                    Icon::Close,
+                                    color,
+                                    color,
                                 );
                                 if close.clicked() || res.middle_clicked() {
                                     click = Some(i);
@@ -673,18 +677,140 @@ fn split(r: Rect, vertical: bool, f: f32) -> (Rect, Rect, Rect) {
     (a, b, bar)
 }
 impl App {
+    fn question(&mut self) {
+        let Some(question) = self.question.take() else {
+            return;
+        };
+        let ctx = self.ctx.clone();
+        let shown = |ui: &mut Ui, text: &str| {
+            ui.add(egui::Label::new(RichText::new(text).monospace()).wrap());
+        };
+        let answer = match &question {
+            Question::Close { whole } => {
+                let (title, yes) = if *whole {
+                    ("Close tab?", "Close tab")
+                } else {
+                    ("Close pane?", "Close pane")
+                };
+                Dialog::new(
+                    title,
+                    "Running programs in this selection will be stopped. Unsaved work may be lost.",
+                )
+                .yes(yes)
+                .danger()
+                .show(&ctx)
+            }
+            Question::CloseOthers => Dialog::new(
+                "Close other tabs?",
+                "Stop all sessions in the other unpinned tabs?",
+            )
+            .yes("Close tabs")
+            .danger()
+            .show(&ctx),
+            Question::Quit => Dialog::new(
+                "Quit TermWiz?",
+                "Close all tabs and stop their running programs?",
+            )
+            .yes("Quit")
+            .danger()
+            .show(&ctx),
+            Question::Restart => Dialog::new(
+                "Restart shell?",
+                "Stop the current session and open a fresh shell?",
+            )
+            .yes("Restart")
+            .danger()
+            .show(&ctx),
+            Question::Paste(t) => {
+                let mut preview: String =
+                    t.chars().take(350).flat_map(char::escape_debug).collect();
+                if t.chars().count() > 350 {
+                    preview.push('…');
+                }
+                Dialog::new(
+                    "Paste into this shell?",
+                    "This may run commands. Control characters are shown below.",
+                )
+                .yes("Paste")
+                .show_with(&ctx, |ui| shown(ui, &preview))
+            }
+            Question::Insert(paths) => Dialog::new(
+                "Insert file paths?",
+                "Check quoting for this shell before pressing Enter.",
+            )
+            .yes("Insert")
+            .show_with(&ctx, |ui| shown(ui, paths)),
+            Question::DeleteProfile(i) => Dialog::new("Delete profile?", &self.s.custom[*i].name)
+                .yes("Delete")
+                .danger()
+                .show(&ctx),
+            Question::Reset => Dialog::new(
+                "Reset preferences?",
+                "Restore defaults while keeping your profiles, workspaces and snippets?",
+            )
+            .yes("Reset")
+            .danger()
+            .show(&ctx),
+        };
+        match answer {
+            Some(true) => self.confirmed(question),
+            Some(false) => {}
+            None => self.question = Some(question),
+        }
+    }
+    /// The two overlays that ask for a name.
+    fn name_dialog(&mut self, o: Overlay) {
+        let rename = o == Overlay::Rename;
+        let (title, text) = if rename {
+            ("Rename tab", "")
+        } else {
+            (
+                "Save workspace",
+                "Saves tab names and profile layouts. Sessions start fresh.",
+            )
+        };
+        let ready = rename || !self.query.trim().is_empty();
+        let ctx = self.ctx.clone();
+        let query = &mut self.query;
+        let answer = Dialog::new(title, text)
+            .yes("Save")
+            .ready(ready)
+            .show_with(&ctx, |ui| {
+                ui.add(
+                    wiz_ui::text_edit(ui, query)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Name"),
+                );
+            });
+        let Some(save) = answer else {
+            return;
+        };
+        self.overlay = None;
+        if !save {
+            return;
+        }
+        let name = self.query.trim().to_owned();
+        if rename {
+            self.tab_mut().name = name;
+        } else {
+            self.s.layouts.retain(|(n, _)| *n != name);
+            self.s
+                .layouts
+                .push((name, self.tabs.iter().map(Tab::layout).collect()));
+            self.notice("Workspace saved");
+        }
+    }
     fn popup(&mut self, ui: &mut Ui, o: Overlay) {
+        let (title, hint) = match o {
+            Overlay::Commands => ("Commands", "Search commands, profiles and tabs"),
+            Overlay::Quick => ("Quick copy", "Filter URLs, addresses, hashes and paths"),
+            Overlay::Find => ("Find in scrollback", "Text or regular expression"),
+            Overlay::Rename | Overlay::Workspace => return self.name_dialog(o),
+        };
         let mut run = None;
         let mut commit = false;
         let mut back = false;
         let mut choices = vec![];
-        let title = match o {
-            Overlay::Commands => "Commands",
-            Overlay::Rename => "Rename tab",
-            Overlay::Workspace => "Save workspace",
-            Overlay::Quick => "Quick copy",
-            Overlay::Find => "Find in scrollback",
-        };
         let palette = wiz_ui::palette(ui.ctx());
         let keys = ui.input(|i| {
             (
@@ -704,16 +830,8 @@ impl App {
                     }
                 });
             });
-            let res = ui.add(
-                wiz_ui::text_edit(ui, &mut self.query)
-                    .desired_width(f32::INFINITY)
-                    .hint_text(match o {
-                        Overlay::Commands => "Search commands, profiles and tabs",
-                        Overlay::Quick => "Filter URLs, addresses, hashes and paths",
-                        Overlay::Find => "Text or regular expression",
-                        _ => "Name",
-                    }),
-            );
+            let res =
+                ui.add(SearchField::new(&mut self.query, hint).id(egui::Id::new("overlay-search")));
             if self.focus_field || keys.0 {
                 res.request_focus();
                 self.focus_field = false
@@ -823,12 +941,7 @@ impl App {
                     });
                     ui.label(&self.find_error);
                 }
-                _ => {
-                    if o == Overlay::Workspace {
-                        ui.label("Saves tab names and profile layouts. Sessions start fresh.");
-                    }
-                    commit |= ui.add(Button::primary(Icon::Check, "Save")).clicked();
-                }
+                Overlay::Rename | Overlay::Workspace => {}
             }
         });
         if !commit {
@@ -856,21 +969,6 @@ impl App {
                     Err(e) => short(&e.to_string(), 100),
                 };
                 self.focus_field = true;
-            }
-            Overlay::Rename => {
-                self.tab_mut().name = self.query.trim().to_owned();
-                self.overlay = None;
-            }
-            Overlay::Workspace => {
-                if !self.query.trim().is_empty() {
-                    let name = self.query.trim().to_owned();
-                    self.s.layouts.retain(|(n, _)| *n != name);
-                    self.s
-                        .layouts
-                        .push((name, self.tabs.iter().map(Tab::layout).collect()));
-                    self.overlay = None;
-                    self.notice("Workspace saved");
-                }
             }
             _ => {
                 if let Some((name, k)) = run {
@@ -931,11 +1029,8 @@ impl eframe::App for App {
                     .iter()
                     .flat_map(|t| &t.panes)
                     .any(Session::running)
-                && !ask(
-                    "Quit TermWiz?",
-                    "Close all tabs and stop their running programs?",
-                )
             {
+                self.question = Some(Question::Quit);
                 ctx.send_viewport_cmd(VC::CancelClose)
             } else {
                 self.quitting = true
@@ -952,8 +1047,11 @@ impl eframe::App for App {
             self.profiles.extend(ps);
             self.wsl = None;
         }
-        let focus =
-            ctx.input(|i| i.focused) && !self.settings && self.overlay.is_none() && !self.menu_open;
+        let focus = ctx.input(|i| i.focused)
+            && !self.settings
+            && self.overlay.is_none()
+            && self.question.is_none()
+            && !self.menu_open;
         for (i, t) in self.tabs.iter_mut().enumerate() {
             for (j, p) in t.panes.iter_mut().enumerate() {
                 p.focus(focus && i == self.at && j == t.at);
@@ -965,6 +1063,7 @@ impl eframe::App for App {
             && !self.tab().pin
             && !self.settings
             && self.overlay.is_none()
+            && self.question.is_none()
         {
             self.close(false, false);
             if self.quitting {
@@ -1000,7 +1099,12 @@ impl eframe::App for App {
             let close = wiz_ui::settings::SettingsWindow::new()
                 .size(900., 590.)
                 .footer("Changes apply immediately and save on this device.")
-                .keep_open(editing || self.capture.is_some() || self.editor.is_some())
+                .keep_open(
+                    editing
+                        || self.capture.is_some()
+                        || self.editor.is_some()
+                        || self.question.is_some(),
+                )
                 .show(&ctx, |ui| self.preferences(ui));
             if close {
                 self.capture = None;
@@ -1010,6 +1114,7 @@ impl eframe::App for App {
         if let Some(o) = self.overlay {
             self.popup(ui, o)
         }
+        self.question();
         self.notices.show(&ctx);
         self.menu_open = egui::Popup::is_any_open(&ctx);
         if self.s.history != self.saved.history {

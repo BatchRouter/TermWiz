@@ -145,7 +145,19 @@ enum Overlay {
     Quick,
     Find,
 }
+/// What a dialog is asking. Whatever it is about stays as it is until the answer.
+enum Question {
+    Close { whole: bool },
+    CloseOthers,
+    Quit,
+    Restart,
+    Paste(String),
+    Insert(String),
+    DeleteProfile(usize),
+    Reset,
+}
 struct App {
+    question: Option<Question>,
     ctx: egui::Context,
     s: Settings,
     saved: Settings,
@@ -177,15 +189,6 @@ struct App {
     drag: Option<usize>,
     font: PathBuf,
 }
-fn ask(title: &str, body: &str) -> bool {
-    rfd::MessageDialog::new()
-        .set_title(title)
-        .set_description(body)
-        .set_level(rfd::MessageLevel::Warning)
-        .set_buttons(rfd::MessageButtons::OkCancel)
-        .show()
-        == rfd::MessageDialogResult::Ok
-}
 impl App {
     fn new(
         ctx: egui::Context,
@@ -197,6 +200,7 @@ impl App {
         configure(&ctx, &s);
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let mut app = Self {
+            question: None,
             ctx,
             saved: s.clone(),
             s,
@@ -375,13 +379,13 @@ impl App {
                     } else {
                         self.pane().running()
                     }))
-            && !ask(
-                if whole { "Close tab?" } else { "Close pane?" },
-                "Running programs in this selection will be stopped. Unsaved work may be lost.",
-            )
         {
-            return;
+            self.question = Some(Question::Close { whole });
+        } else {
+            self.close_now(whole)
         }
+    }
+    fn close_now(&mut self, whole: bool) {
         if whole {
             if self.tabs.len() == 1 {
                 self.quit()
@@ -417,24 +421,15 @@ impl App {
             self.notice("Paste exceeds the 1 MiB limit");
             return;
         }
-        if self.s.warn
-            && session::risky(&t)
-            && !ask(
-                "Paste into this shell?",
-                &format!(
-                    "This may run commands. Control characters are shown below.\n\n{}{}",
-                    t.chars()
-                        .take(350)
-                        .flat_map(char::escape_debug)
-                        .collect::<String>(),
-                    if t.chars().count() > 350 { "…" } else { "" }
-                ),
-            )
-        {
+        if self.s.warn && session::risky(&t) {
+            self.question = Some(Question::Paste(t));
             return;
         }
+        self.send_paste(&t)
+    }
+    fn send_paste(&mut self, t: &str) {
         let text = session::paste_text(
-            &t,
+            t,
             self.pane().term.mode().contains(TermMode::BRACKETED_PASTE),
         );
         self.send(text)
@@ -469,6 +464,40 @@ impl App {
                 .collect();
         }
     }
+    fn restart(&mut self) {
+        let p = Session::start(&self.ctx, self.pane().profile.clone(), &self.s);
+        *self.current() = p;
+    }
+    /// The question was answered with yes.
+    fn confirmed(&mut self, question: Question) {
+        match question {
+            Question::Close { whole } => self.close_now(whole),
+            Question::CloseOthers => {
+                for i in (0..self.tabs.len()).rev() {
+                    if i != self.at && !self.tabs[i].pin {
+                        self.close_tab(i)
+                    }
+                }
+            }
+            Question::Quit => self.quit(),
+            Question::Restart => self.restart(),
+            Question::Paste(t) => self.send_paste(&t),
+            Question::Insert(t) => self.paste(t),
+            Question::DeleteProfile(i) => {
+                if self.s.custom.remove(i).name == self.s.default {
+                    self.s.default.clear()
+                }
+            }
+            Question::Reset => {
+                let old = std::mem::take(&mut self.s);
+                self.s.custom = old.custom;
+                self.s.layouts = old.layouts;
+                self.s.snippets = old.snippets;
+                configure(&self.ctx, &self.s);
+                self.top();
+            }
+        }
+    }
     fn action(&mut self, a: &str) {
         self.overlay = None;
         match a {
@@ -489,18 +518,7 @@ impl App {
                 }
             }
             "Close pane" | "Close tab" => self.close(a == "Close tab", true),
-            "Close other tabs" => {
-                if ask(
-                    "Close other tabs?",
-                    "Stop all sessions in the other unpinned tabs?",
-                ) {
-                    for i in (0..self.tabs.len()).rev() {
-                        if i != self.at && !self.tabs[i].pin {
-                            self.close_tab(i)
-                        }
-                    }
-                }
-            }
+            "Close other tabs" => self.question = Some(Question::CloseOthers),
             "Previous tab" | "Next tab" => {
                 self.at = (self.at
                     + if a == "Next tab" {
@@ -537,14 +555,10 @@ impl App {
             "Rotate split" => self.tab_mut().vertical = !self.tab().vertical,
             "Equalize panes" => self.tab_mut().ratio = 0.5,
             "Restart shell" => {
-                if !self.pane().running()
-                    || ask(
-                        "Restart shell?",
-                        "Stop the current session and open a fresh shell?",
-                    )
-                {
-                    let p = Session::start(&self.ctx, self.pane().profile.clone(), &self.s);
-                    *self.current() = p;
+                if self.pane().running() {
+                    self.question = Some(Question::Restart)
+                } else {
+                    self.restart()
                 }
             }
             "Command palette" => self.overlay(Overlay::Commands),
@@ -639,5 +653,130 @@ fn configure(ctx: &egui::Context, s: &Settings) {
         wiz_ui::configure_product(ctx, PRODUCT)
     } else {
         wiz_ui::configure_product_local(ctx, PRODUCT)
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A window whose only pane runs nothing and which saves nothing.
+    fn app(ctx: &egui::Context) -> App {
+        let s = Settings::default();
+        let nothing = Session::start(ctx, Profile::default(), &s);
+        assert!(!nothing.running());
+        App {
+            question: None,
+            ctx: ctx.clone(),
+            saved: s.clone(),
+            s,
+            can_save: false,
+            changed: None,
+            profiles: vec![],
+            wsl: None,
+            tabs: vec![Tab::new(nothing)],
+            at: 0,
+            closed: vec![],
+            settings: false,
+            pages: Default::default(),
+            editor: None,
+            capture: None,
+            overlay: None,
+            query: String::new(),
+            focus_field: false,
+            choice: 0,
+            case: false,
+            regex: false,
+            word: false,
+            find_error: String::new(),
+            notices: Default::default(),
+            focus: false,
+            quitting: false,
+            fullscreen: false,
+            menu_open: false,
+            quick: vec![],
+            drag: None,
+            font: PathBuf::new(),
+        }
+    }
+    fn frame(app: &mut App, events: Vec<Event>) {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                Default::default(),
+                egui::vec2(1100., 700.),
+            )),
+            focused: true,
+            events,
+            ..Default::default()
+        };
+        let _ = app.ctx.clone().run_ui(input, |ui| {
+            eframe::App::ui(app, ui, &mut eframe::Frame::_new_kittest())
+        });
+    }
+    fn press(app: &mut App, key: Key, modifiers: egui::Modifiers) {
+        for pressed in [true, false] {
+            frame(
+                app,
+                vec![Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers,
+                }],
+            );
+        }
+    }
+
+    #[test]
+    fn a_question_starts_on_the_safe_answer() {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx);
+        app.tabs[0].pin = true;
+        app.tabs[0].name = "kept".into();
+        app.close(true, true);
+        assert!(matches!(
+            app.question,
+            Some(Question::Close { whole: true })
+        ));
+        for _ in 0..4 {
+            frame(&mut app, vec![]);
+        }
+        press(&mut app, Key::Enter, Default::default());
+        assert!(app.question.is_none() && !app.quitting);
+        assert_eq!(app.tabs[0].name, "kept");
+
+        app.close(true, true);
+        let question = app.question.take().unwrap();
+        app.confirmed(question);
+        assert!(app.quitting);
+    }
+
+    #[test]
+    fn overlays_and_the_exit_strip_draw() {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx);
+        for o in [
+            Overlay::Commands,
+            Overlay::Quick,
+            Overlay::Find,
+            Overlay::Rename,
+            Overlay::Workspace,
+        ] {
+            app.overlay(o);
+            for _ in 0..4 {
+                frame(&mut app, vec![]);
+            }
+            assert!(app.overlay == Some(o));
+            press(&mut app, Key::Escape, Default::default());
+            assert!(app.overlay.is_none());
+        }
+        app.overlay(Overlay::Rename);
+        for _ in 0..4 {
+            frame(&mut app, vec![]);
+        }
+        frame(&mut app, vec![Event::Text("work".into())]);
+        press(&mut app, Key::Enter, Default::default());
+        assert!(app.overlay.is_none());
+        assert_eq!(app.tabs[0].name, "work");
     }
 }

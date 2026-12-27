@@ -49,4 +49,4 @@ main() {
     [ ! -e "$work/$name" ] || fail "Could not install to $dest."
     printf 'Installed TermWiz %s at %s\n' "$version" "$dest"
 }
-main "$@"
+{ main "$@"; }

@@ -24,6 +24,7 @@ use alacritty_terminal::{
 };
 use eframe::egui::{self, Color32, FontId, Rect, pos2, vec2};
 use std::time::Duration;
+use wiz_ui::{Notice, NoticeAnswer};
 pub fn col([r, g, b]: [u8; 3]) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
@@ -60,7 +61,7 @@ impl Session {
         let response = ui
             .allocate_rect(rect, egui::Sense::click_and_drag())
             .on_hover_cursor(egui::CursorIcon::Text);
-        let clicked = response.clicked()
+        let mut clicked = response.clicked()
             || response.secondary_clicked()
             || response.drag_started()
             || response.is_pointer_button_down_on();
@@ -324,21 +325,26 @@ impl Session {
             .clone()
             .or_else(|| self.exit.map(|c| format!("Exited with code {c}")))
         {
-            let r =
-                Rect::from_min_size(rect.left_bottom() - vec2(0., 38.), vec2(rect.width(), 38.));
-            painter.rect_filled(r, 0, Color32::from_rgb(44, 34, 32));
-            painter.text(
-                r.left_center() + vec2(12., 0.),
-                egui::Align2::LEFT_CENTER,
-                format!("{msg}   ·   Click to restart"),
-                FontId::proportional(14.),
-                Color32::LIGHT_RED,
+            // In a narrow pane the button stands below the message.
+            let height = if rect.width() < 320. { 76. } else { 38. };
+            let r = Rect::from_min_size(
+                rect.left_bottom() - vec2(0., height),
+                vec2(rect.width(), height),
             );
-            if ui
-                .interact(r, ui.id().with("restart"), egui::Sense::click())
-                .clicked()
+            painter.rect_filled(r, 0, wiz_ui::palette(&ctx).panel);
+            let mut strip = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(12., 3.))));
+            strip.set_clip_rect(r);
+            let notice = if self.error.is_none() && self.exit == Some(0) {
+                Notice::info(&msg)
+            } else {
+                Notice::error(&msg)
+            };
+            if notice.compact().action("Restart shell").show(&mut strip)
+                == Some(NoticeAnswer::Action)
             {
                 *action = Some("Restart shell".into());
+                // It restarts this pane, not the one that has the keyboard.
+                clicked = true;
             }
         }
         if self
