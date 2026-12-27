@@ -33,7 +33,7 @@ Open the shell picker next to **New tab**. Pick a program, or use its grid icon 
 
 Use Command for app shortcuts on Mac. Ctrl+C without a selection sends an interrupt on Windows and Linux. Hold Shift to select when a terminal program captures the mouse. Esc closes dialogs or exits focus mode. Commands includes Save workspace, Restart shell, Save transcript and Lock input. Saved workspaces reopen fresh shells, without restoring processes, command history or the current directory of a running shell.
 
-**Settings → Window** controls the shared Wiz appearance. Use **Settings → Colors** for the terminal itself.
+**Settings → Window** controls the shared Wiz appearance. Use **Settings → Colors** for the terminal itself. On Windows 11, `./scripts/check-frame.ps1 -Program ./target/release/termwiz.exe` checks all three frame styles in a temporary profile.
 
 ![Wiz window controls](docs/frame.png)
 
@@ -71,7 +71,7 @@ For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/rele
 
 ## Website and packaging
 
-Run `python3 scripts/site.py` with Python 3.11+ to build the site under `out/site/`. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. CoreWiz supplies the navigation styles and local Inter font.
+Run `python3 scripts/site.py ../DesignWiz` with Python 3.11+ to build the site under `out/site/`. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. DesignWiz supplies the product header, footer, error page, icon and local Inter font. Use the commit pinned in the Pages workflow.
 
 BuildWiz creates the multi-platform ExeWiz package from the release archives. The standalone `install.sh` is specific to 0.1.1 because it embeds the archive hashes. For a new release, update those pins after building the archives and add the script to the release before finalizing SHA256SUMS.
 

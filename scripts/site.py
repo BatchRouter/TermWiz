@@ -3,15 +3,33 @@ from html import escape
 from pathlib import Path
 import re
 import shutil
+import sys
 import tomllib
 
 root = Path(__file__).resolve().parents[1]
 out = root / "out" / "site"
 version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
 notes = (root / f"docs/releases/{version}.md").read_text(encoding="utf-8")
+design = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root.parent / "DesignWiz"
+sys.path.insert(0, str(design / "website"))
+from apply import load_projects, render_page, shared_assets
+
+projects = load_projects()
 shutil.copytree(root / "site", out, dirs_exist_ok=True)
-for path in ("assets/termwiz.svg", "docs/workspace.png", "docs/colors.png"):
+(out / "assets").mkdir(exist_ok=True)
+for name, data in shared_assets("TermWiz", projects["TermWiz"]).items():
+    if "analytics" not in name:
+        (out / "assets" / name).write_bytes(data)
+assert (out / "assets/termwiz.svg").read_text() == (root / "assets/termwiz.svg").read_text()
+for path in ("docs/workspace.png", "docs/colors.png", "docs/frame.png"):
     shutil.copy(root / path, out / "assets")
+
+for filename in ("index.html", "404.html"):
+    source = (root / "site" if filename == "index.html" else design / "website") / filename
+    content = render_page(source.read_text(encoding="utf-8"), "TermWiz", Path(filename), projects)
+    # TermWiz serves no analytics or consent scripts.
+    content = "\n".join(line for line in content.splitlines() if "wiz-analytics." not in line)
+    (out / filename).write_text(content + "\n", encoding="utf-8")
 
 groups = []
 count = 0

@@ -22,7 +22,11 @@ for (const button of byId('views').children) {
   button.onclick = () => {
     const src = 'assets/' + button.dataset.view + '.png';
     byId('shot').src = byId('zoom').href = byId('full').href = src;
-    byId('shot').alt = button.dataset.view === 'colors' ? 'TermWiz theme and ANSI color settings' : 'Vim and program output in split Bash panes';
+    byId('shot').alt = {
+      colors: 'TermWiz theme and ANSI color settings',
+      frame: 'Wiz window frame, palette, corners and border controls',
+      workspace: 'Vim and program output in split Bash panes',
+    }[button.dataset.view];
     for (const tab of byId('views').children) tab.setAttribute('aria-pressed', tab === button);
   };
 }

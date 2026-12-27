@@ -1,6 +1,6 @@
 # 100 TermWiz features
 
-This is a walkthrough of v0.1.0, grouped by task. Open Commands with Ctrl+Shift+P or Command+Shift+P. Use Settings for persistent preferences. Availability depends on installed executables, font coverage and the modes requested by each program. The [release notes](releases/0.1.0.md) describe what was exercised.
+This is a walkthrough of v0.1.1, grouped by task. Open Commands with Ctrl+Shift+P or Command+Shift+P. Use Settings for persistent preferences. Availability depends on installed executables, font coverage and the modes requested by each program. The [release notes](releases/0.1.1.md) describe what was exercised.
 
 ## Shells and profiles
 
@@ -105,7 +105,7 @@ This is a walkthrough of v0.1.0, grouped by task. Open Commands with Ctrl+Shift+
 87. Search settings pages by keyword
 88. Preview eight built-in terminal themes
 89. Edit all 16 ANSI swatches plus background, text, cursor and selection
-90. Follow ShellWiz colors for window controls
+90. Follow the shared Wiz palette, light mode, contrast, corner shape and border thickness in Settings → Window
 91. Load a local TTF or OTF
 92. Adjust text size, line height and padding
 93. Zoom text from the keyboard or with Ctrl+wheel

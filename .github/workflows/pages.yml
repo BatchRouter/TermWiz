@@ -16,7 +16,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 scripts/site.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: BatchRouter/DesignWiz
+          ref: 8420b0fefd723f809884787ca02222d2ff6a27f8
+          path: .designwiz
+          persist-credentials: false
+      - run: python3 scripts/site.py .designwiz
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: out/site/

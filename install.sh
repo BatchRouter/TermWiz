@@ -3,7 +3,7 @@
 set -eu
 main() {
     fail() { printf 'TermWiz: %s\n' "$*" >&2; exit 1; }
-    version=v0.1.0
+    version=v0.1.1
     case "$#:${1:-}" in
         0:) ;;
         1:--help) echo "Usage: sh install.sh [--version $version]"; exit 0 ;;
@@ -14,17 +14,17 @@ main() {
     case "$(uname -s):$(uname -m)" in
         Linux:x86_64)
             platform=linux-x64
-            digest=18c8924f7cf2866e7ae9b1428c21634503d6b71bc4af55f574ee28a51ba88250
+            digest=6bda090279e8dbb7bd2a12dbe5bb50c88368d3e70fe1218a3998a483ac23af1b
             parent=$HOME/.local/bin
             name=termwiz ;;
         Darwin:arm64)
             platform=macos-apple-silicon
-            digest=0bf27e56f5f0efd06939c0162a9d02e0f5879b19268e9d91e4183a87fd60b58b
+            digest=fcf543224317f4246e6acd88cb08dfe05fd1967bac1e35bd2b17097317dd55af
             parent=$HOME/Applications
             name=TermWiz.app ;;
         Darwin:x86_64)
             platform=macos-intel
-            digest=d56faf5105a40a95c1459d0931d9c295e59f6a098cc530c6d9bd426e01c3a8d9
+            digest=f64a2e04f2b8a3bc9ae826ad0d5d989fedd1479cfc3482f7011a405effe5307d
             parent=$HOME/Applications
             name=TermWiz.app ;;
         *) fail 'Requires x64 Linux or an Intel or Apple silicon Mac.' ;;

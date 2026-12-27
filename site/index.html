@@ -12,23 +12,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://batchrouter.github.io/TermWiz/">
   <link rel="icon" href="assets/termwiz.svg">
-  <link rel="stylesheet" href="assets/wiz-shell.css">
+  <!-- wiz:assets -->
+  <!-- /wiz:assets -->
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
 </head>
-<body>
-<header class="wiz-chrome wiz-header" data-wiz-product="termwiz">
-  <a class="wiz-skip" href="#main">Skip to content</a>
-  <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
-    <a class="wiz-brand" href="./"><img src="assets/termwiz.svg" width="32" height="32" alt="">TermWiz</a>
-    <div class="wiz-nav-links">
-      <a href="#features">Features</a><a href="https://batchrouter.github.io/StartWiz/">Wiz tools</a>
-      <a href="https://github.com/BatchRouter/TermWiz">GitHub</a>
-      <a class="wiz-action" href="#download">Download</a>
-    </div>
-  </nav>
-</header>
-<main id="main">
+<body data-wiz-product="termwiz">
+<!-- wiz:header -->
+<!-- /wiz:header -->
+<main id="main" tabindex="-1">
   <div class="wash">
     <section class="frame hero" aria-label="Meet TermWiz">
       <div>
@@ -42,7 +34,7 @@
       <figure>
         <a id="zoom" href="assets/workspace.png"><img id="shot" src="assets/workspace.png" width="1100" height="700" alt="Vim editing Rust in one Bash pane beside its output in another"></a>
         <figcaption>
-          <div id="views" hidden><button aria-pressed="true" data-view="workspace">Split panes</button><button aria-pressed="false" data-view="colors">Color settings</button></div>
+          <div id="views" hidden><button aria-pressed="true" data-view="workspace">Split panes</button><button aria-pressed="false" data-view="colors">Colors</button><button aria-pressed="false" data-view="frame">Window</button></div>
           <a id="full" href="assets/workspace.png">Full size ↗</a>
         </figcaption>
       </figure>
@@ -89,6 +81,7 @@
     </div>
   </section>
 </main>
-<footer><div class="frame"><strong>TermWiz</strong><span>© BatchRouter</span><a href="https://batchrouter.github.io/StoreWiz/">StoreWiz</a><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a><a href="https://github.com/BatchRouter/TermWiz/blob/main/SECURITY.md">Security</a><a href="https://github.com/BatchRouter/TermWiz/issues">Report an issue</a></div></footer>
+<!-- wiz:footer -->
+<!-- /wiz:footer -->
 </body>
 </html>
