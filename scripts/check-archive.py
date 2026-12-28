@@ -33,4 +33,8 @@ def check(archive):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]))
+    system = sys.argv[1]
+    if system != "macos-universal":
+        # The universal DMG and PKG come from the two tested Mac archives.
+        suffix = ".zip" if system.startswith("windows-") else ".tar.gz"
+        check(Path("dist") / f"termwiz-{system}{suffix}")
