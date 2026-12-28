@@ -4,15 +4,22 @@ Keep PowerShell, WSL, Bash and other command-line programs side by side in one n
 
 ## Install
 
-[Website](https://batchrouter.github.io/TermWiz/) · [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) · [Unix installer](https://github.com/BatchRouter/TermWiz/releases/latest/download/install.sh)
+[Download TermWiz](https://batchrouter.github.io/TermWiz/#download) for Windows, Linux or macOS. Compare the SHA-256 checksum with the release manifest before opening a file. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed without notarization and Gatekeeper may block it.
 
-Open the unsigned package in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz` after verifying the download. The Unix installer checks the downloaded archive against the release’s SHA-256 checksums. On Linux it creates a launcher and installs `~/.local/bin/termwiz`. On macOS it installs `~/Applications/TermWiz.app`. To choose a release, run `sh install.sh --version v0.1.2` or a newer version.
+For a single download, open the unsigned TermWiz-Setup.ewz in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz`. You can also download the script for your system, verify it and run `.\install.ps1` in PowerShell or `sh install.sh` on Linux and macOS. Both scripts check the downloaded file against the release checksums.
 
-Get the [latest release](https://github.com/BatchRouter/TermWiz/releases/latest). Check the [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS) before launching. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and has no Apple notarization.
+| System | Installer | Without installing |
+| --- | --- | --- |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-x64.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-arm64.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-apple-silicon.tar.gz), [Intel](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-intel.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-arm64.tar.gz) |
 
-- **Windows x64** · Extract the [ZIP](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-windows-x64.zip) and open `termwiz.exe`. Use a current Windows 10 or Windows 11 installation with ConPTY.
-- **Linux x64** · Extract the [tar.gz](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.tar.gz) and run `./termwiz` from the extracted folder. Tested on Ubuntu 24.04 with X11. Requires glibc 2.39 or later, a graphical session and OpenGL.
-- **macOS** · Extract the [Apple silicon](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-apple-silicon.tar.gz) or [Intel](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-macos-intel.tar.gz) archive. Move TermWiz.app to Applications. Gatekeeper may block the downloaded build. You can also build from source below.
+Also in the release: [install.sh](https://github.com/BatchRouter/TermWiz/releases/latest/download/install.sh), [install.ps1](https://github.com/BatchRouter/TermWiz/releases/latest/download/install.ps1), [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS). AppImage update metadata for [x64](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-x64.AppImage.zsync) and [ARM64](https://github.com/BatchRouter/TermWiz/releases/latest/download/termwiz-linux-arm64.AppImage.zsync) is also available.
+
+Use Windows with ConPTY, Linux with a graphical session, glibc 2.35+ and OpenGL, or macOS 11 or later. For a portable copy, extract the archive and run `termwiz.exe`, `./termwiz` or `TermWiz.app`. Linux AppImages also need execute permission.
 
 ![Vim editing a Rust program beside its output in a second Bash pane](docs/workspace.png)
 
@@ -73,7 +80,7 @@ For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/rele
 
 With BuildWiz and DesignWiz beside this checkout, run `PRODUCT=TermWiz CHECK=scripts/site.py python3 ../BuildWiz/scripts/website.py ../DesignWiz out/site` with Python 3.11+. The builder reads the screenshots and numbered feature guide from `docs/` and checks every asset link against the release notes. DesignWiz supplies the product header, footer, error page, icon and local Inter font. The Pages workflow uses the DesignWiz revision pinned in BuildWiz.
 
-BuildWiz creates the multi-platform ExeWiz package from the release archives. BuildWiz generates the Unix installer from `packaging/app.toml` and includes its hash in `SHA256SUMS`. Push a version tag on the tested main commit to publish the packages. Run the website workflow after publication to show the new downloads.
+BuildWiz creates the multi-platform ExeWiz package from the release archives. BuildWiz generates the PowerShell and Unix installers from `packaging/app.toml` and includes their hashes in `SHA256SUMS`. Push a version tag on the tested main commit to publish the packages. Run the website workflow after publication to show the new downloads.
 
 ## License
 

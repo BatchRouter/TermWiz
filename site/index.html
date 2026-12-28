@@ -69,13 +69,20 @@
       <a href="@ASSET@SHA256SUMS">SHA-256 checksums ↗</a> · <a href="https://github.com/BatchRouter/TermWiz/releases/tag/v@VERSION@">Release notes ↗</a>
     </div>
     <div class="files">
-      <h3>One package for all four builds</h3>
+      <h3>One package for all supported systems</h3>
       <p>Verify the download, then open <a href="@ASSET@TermWiz-Setup.ewz">TermWiz-Setup.ewz</a> in <a href="https://github.com/BatchRouter/ExeWiz/releases/latest">ExeWiz</a> or run this command from your downloads folder.</p>
       <div class="cmd"><code>ewiz install TermWiz-Setup.ewz</code><button id="copy" hidden>Copy</button></div>
       <p class="fine">The package and Windows and Linux builds are unsigned. Only install software you trust.</p>
+      <!-- native installers -->
+      <h3>Installers</h3>
+      <div class="row"><strong>Windows Setup</strong><a href="@ASSET@termwiz-windows-x64-setup.exe">x64 ↓</a><a href="@ASSET@termwiz-windows-arm64-setup.exe">ARM64 ↓</a><small>Or verify and run the <a href="@ASSET@install.ps1">PowerShell installer</a>.</small></div>
+      <div class="row"><strong>Linux x64</strong><a href="@ASSET@termwiz-linux-x64.deb">DEB ↓</a><a href="@ASSET@termwiz-linux-x64.rpm">RPM ↓</a><a href="@ASSET@termwiz-linux-x64.AppImage">AppImage ↓</a><a href="@ASSET@termwiz-linux-x64.AppImage.zsync">zsync ↓</a></div>
+      <div class="row"><strong>Linux ARM64</strong><a href="@ASSET@termwiz-linux-arm64.deb">DEB ↓</a><a href="@ASSET@termwiz-linux-arm64.rpm">RPM ↓</a><a href="@ASSET@termwiz-linux-arm64.AppImage">AppImage ↓</a><a href="@ASSET@termwiz-linux-arm64.AppImage.zsync">zsync ↓</a></div>
+      <div class="row"><strong>macOS</strong><a href="@ASSET@termwiz-macos-universal.dmg">Disk image ↓</a><a href="@ASSET@termwiz-macos-universal.pkg">Package ↓</a><small>For both Apple silicon and Intel Macs.</small></div>
+      <!-- /native installers -->
       <h3>Portable downloads</h3>
-      <div class="row"><strong>Windows</strong><a href="@ASSET@termwiz-windows-x64.zip">x64 ZIP ↓</a><small>Windows 10 or 11 with ConPTY. Extract and open termwiz.exe.</small></div>
-      <div class="row"><strong>Linux</strong><a href="@ASSET@termwiz-linux-x64.tar.gz">x64 tar.gz ↓</a><small>Requires glibc 2.39+, OpenGL and a graphical session. Extract and run ./termwiz.</small></div>
+      <div class="row"><strong>Windows</strong><a href="@ASSET@termwiz-windows-x64.zip">x64 ZIP ↓</a><a href="@ASSET@termwiz-windows-arm64.zip">ARM64 ZIP ↓</a><small>Windows 10 or 11 with ConPTY. Extract and open termwiz.exe.</small></div>
+      <div class="row"><strong>Linux</strong><a href="@ASSET@termwiz-linux-x64.tar.gz">x64 tar.gz ↓</a><a href="@ASSET@termwiz-linux-arm64.tar.gz">ARM64 tar.gz ↓</a><small>Requires glibc @GLIBC@+, OpenGL and a graphical session. Extract and run ./termwiz.</small></div>
       <div class="row"><strong>macOS</strong><a href="@ASSET@termwiz-macos-apple-silicon.tar.gz">Apple silicon ↓</a><a href="@ASSET@termwiz-macos-intel.tar.gz">Intel ↓</a><small>Extract TermWiz.app and move it to Applications. Ad hoc signed without notarization. Gatekeeper may block it.</small></div>
       <p class="fine">Linux and Mac users can also verify and run the <a href="@ASSET@install.sh">Unix installer</a> with <code>sh install.sh --version v@VERSION@</code>.</p>
     </div>
