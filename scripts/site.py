@@ -43,11 +43,20 @@ features = "\n".join(
 page = out / "index.html"
 html = page.read_text(encoding="utf-8").replace("@FEATURES@", features).replace("@VERSION@", version)
 base = f"https://github.com/BatchRouter/TermWiz/releases/download/v{version}/"
-html = html.replace("@ASSET@", base)
+# v0.1.2 had only the x64 archives on Windows and Linux. Keep that page usable
+# while the first release with native installers is being prepared.
+legacy = tuple(map(int, version.split("."))) < (0, 1, 3)
+if legacy:
+    html = re.sub(r"      <!-- native installers -->.*?<!-- /native installers -->\n", "", html, flags=re.S)
+    html = re.sub(r'<a href="@ASSET@termwiz-(?:linux|windows)-arm64[^"]+">[^<]+</a>', "", html)
+html = html.replace("@GLIBC@", "2.39" if legacy else "2.35").replace("@ASSET@", base)
 for href in re.findall('href="([^"]+)"', html):
     if href.startswith(base):
         assert f"({href})" in notes, href
     elif href.startswith("#"):
         assert f'id="{href[1:]}"' in html, href
+# Keep each install option in the notes reachable from the product page.
+for asset in re.findall(re.escape(base) + r'([^ )]+)\)', notes):
+    assert f'href="{base}{asset}"' in html, asset
 page.write_text(html, encoding="utf-8")
 print(f"Built TermWiz {version} with {count} features in {out}")

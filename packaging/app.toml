@@ -5,8 +5,8 @@ publisher-url = "https://batchrouter.com"
 summary = "Work in multiple shells with tabs, panes and searchable history"
 description = "A native Rust terminal for Windows, Linux and macOS with custom shell profiles and local settings."
 git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
-systems = ["windows-x64", "linux-x64", "macos-apple-silicon", "macos-intel"]
-leave-out = ["install.ps1", "-setup.exe", ".deb", ".rpm", ".AppImage", ".dmg", ".pkg"]
+# Use all six BuildWiz targets and the full set of packages.
+website = ["site", "scripts/site.py"]
 
 [linux]
 categories = "System;TerminalEmulator;"
@@ -15,7 +15,9 @@ categories = "System;TerminalEmulator;"
 id = "FA60C884-E6F1-43E3-AD63-38423C7BB714"
 
 [install]
-oldest = "0.1.2"
+# The first release with Windows setup and Linux and Windows ARM64.
+oldest = "0.1.3"
 
 [test]
-install = ["python3 scripts/check-archive.py {archive}"]
+# Keep the portable checks alongside BuildWiz's native installer tests.
+files = ["python3 scripts/check-archive.py {system}"]
