@@ -1,35 +1,30 @@
-"""Assemble the static site from the release notes, screenshots and feature guide."""
+"""Add TermWiz downloads, screenshots and the feature guide to the BuildWiz website."""
 from html import escape
+import os
 from pathlib import Path
 import re
 import shutil
-import sys
+import subprocess
 import tomllib
 
 root = Path(__file__).resolve().parents[1]
-out = root / "out" / "site"
+out = Path(os.environ["SITE"])
 version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
+# A merge runs before its tag has published the new archives.
+if os.environ.get("PUBLISH") == "true":
+    tag = subprocess.check_output(["gh", "release", "view", "--json", "tagName", "--jq", ".tagName"], text=True).strip()
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise ValueError(f"Unexpected release tag {tag!r}")
+    version = tag[1:]
 notes = (root / f"docs/releases/{version}.md").read_text(encoding="utf-8")
-design = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root.parent / "DesignWiz"
-sys.path.insert(0, str(design / "website"))
-from apply import load_projects, render_page, shared_assets
-
-projects = load_projects()
-shutil.copytree(root / "site", out, dirs_exist_ok=True)
-(out / "assets").mkdir(exist_ok=True)
-for name, data in shared_assets("TermWiz", projects["TermWiz"]).items():
-    if "analytics" not in name:
-        (out / "assets" / name).write_bytes(data)
 assert (out / "assets/termwiz.svg").read_text() == (root / "assets/termwiz.svg").read_text()
 for path in ("docs/workspace.png", "docs/colors.png", "docs/frame.png"):
     shutil.copy(root / path, out / "assets")
 
-for filename in ("index.html", "404.html"):
-    source = (root / "site" if filename == "index.html" else design / "website") / filename
-    content = render_page(source.read_text(encoding="utf-8"), "TermWiz", Path(filename), projects)
-    # TermWiz serves no analytics or consent scripts.
-    content = "\n".join(line for line in content.splitlines() if "wiz-analytics." not in line)
-    (out / filename).write_text(content + "\n", encoding="utf-8")
+# Keep the existing TermWiz policy for both the homepage and the error page.
+for path in out.rglob("*.html"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(line for line in lines if "wiz-analytics." not in line) + "\n", encoding="utf-8")
 
 groups = []
 count = 0
