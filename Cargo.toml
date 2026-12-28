@@ -12,7 +12,7 @@ publish = false
 
 [dependencies]
 eframe = { version = "=0.34.3", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
-wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "f4e63d32a12c68b26871fa84de8b034380ca87de", features = ["window"] }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b06f703e614d0c22d9ce2803d550a06e2d779ea9", features = ["window"] }
 wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "bf703bc76b1582bc51911875769af5852b671fde", default-features = false }
 alacritty_terminal = { version = "0.26", default-features = false }
 portable-pty = "0.9"
@@ -32,4 +32,4 @@ winresource = {version = "0.1", default-features = false}
 strip = "symbols"
 
 [patch.crates-io]
-winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "f4e63d32a12c68b26871fa84de8b034380ca87de" }
+winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b06f703e614d0c22d9ce2803d550a06e2d779ea9" }

@@ -1,12 +1,22 @@
-<h1><img src="assets/termwiz.svg" width="38" alt=""> TermWiz</h1>
-
-Keep PowerShell, WSL, Bash and other command-line programs side by side in one native Rust window.
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">TermWiz</h1>
+<p align="center">Keep PowerShell, WSL, Bash and other shells side by side in one window.</p>
 
 ## Install
 
-[Download TermWiz](https://batchrouter.github.io/TermWiz/#download) for Windows, Linux or macOS. Compare the SHA-256 checksum with the release manifest before opening a file. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed without notarization and Gatekeeper may block it.
+**Windows, Linux and macOS · ExeWiz 0.5.0 or later**
 
-For a single download, open the unsigned TermWiz-Setup.ewz in [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) 0.5.0 or later, or run `ewiz install TermWiz-Setup.ewz`. You can also download the script for your system, verify it and run `.\install.ps1` in PowerShell or `sh install.sh` on Linux and macOS. Both scripts check the downloaded file against the release checksums.
+Download [TermWiz-Setup.ewz](https://github.com/BatchRouter/TermWiz/releases/latest/download/TermWiz-Setup.ewz) and verify it against [SHA256SUMS](https://github.com/BatchRouter/TermWiz/releases/latest/download/SHA256SUMS). In a terminal with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) on your PATH, run this from the download folder.
+
+```sh
+ewiz install TermWiz-Setup.ewz
+```
+
+Open **TermWiz** and check that your shell prompt appears.
+
+[Manual](https://batchrouter.github.io/DocWiz/termwiz/) · [Download TermWiz](https://batchrouter.github.io/TermWiz/#download) for Windows, Linux or macOS. Compare the SHA-256 checksum with the release manifest before opening a file. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed without notarization and Gatekeeper may block it.
+
+You can also open the unsigned package in ExeWiz or download the script for your system, verify it and run `.\install.ps1` in PowerShell or `sh install.sh` on Linux and macOS. Both scripts check the downloaded file against the release checksums.
 
 | System | Installer | Without installing |
 | --- | --- | --- |
@@ -40,7 +50,7 @@ Open the shell picker next to **New tab**. Pick a program, or use its grid icon 
 
 Use Command for app shortcuts on Mac. Ctrl+C without a selection sends an interrupt on Windows and Linux. Hold Shift to select when a terminal program captures the mouse. Esc closes dialogs or exits focus mode. Commands includes Save workspace, Restart shell, Save transcript and Lock input. Saved workspaces reopen fresh shells, without restoring processes, command history or the current directory of a running shell.
 
-**Settings → Window** controls the shared Wiz appearance. Use **Settings → Colors** for the terminal itself. On Windows 11, `./scripts/check-frame.ps1 -Program ./target/release/termwiz.exe` checks all three frame styles in a temporary profile.
+**Settings → Window** controls the shared Wiz appearance. In builds with DesignWiz 0.9 or later, **Show settings borders** in ShellWiz draws outlines around the settings sidebar and groups in TermWiz. Use **Settings → Colors** for the terminal itself. On Windows 11, `./scripts/check-frame.ps1 -Program ./target/release/termwiz.exe` checks all three frame styles in a temporary profile.
 
 ![Wiz window controls](docs/frame.png)
 
@@ -71,6 +81,18 @@ cargo run --release --locked
 ```
 
 For GUI checks use PowerShell 7 with `./scripts/smoke.ps1 -Program ./target/release/termwiz.exe -Extended` and optionally `-Distribution` with an installed WSL name. On Ubuntu use `TERMWIZ_EXTENDED=1 xvfb-run -a -s '-screen 0 1360x900x24' bash scripts/smoke-linux.sh target/release/termwiz` with xdotool, Vim, Python 3 and GDK 3 installed.
+
+### Live development
+
+Each launch starts a real shell. Use a disposable account with harmless startup scripts and close other terminal jobs before testing. Save all work before editing. On Windows, a rebuild can close the old window without prompting.
+
+Check out [CoreWiz](https://github.com/BatchRouter/CoreWiz) beside TermWiz. From the CoreWiz folder, run [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) with Python 3.10 or later in a POSIX shell.
+
+```sh
+python3 scripts/live.py TermWiz --from .. --folder ../TermWiz
+```
+
+On Windows, replace `python3` with `py -3`. Save a source change and check the new window after the rebuild. Close the window to stop the watcher.
 
 ## The Wiz family
 
