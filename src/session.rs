@@ -139,6 +139,8 @@ impl Process {
     }
 }
 pub struct Session {
+    // A launch error with no resolved profile cannot identify a shell by name.
+    pub unavailable: bool,
     pub profile: Profile,
     pub term: Term<Events>,
     parser: Processor,
@@ -166,13 +168,28 @@ fn config(history: usize) -> Config {
 }
 impl Session {
     pub fn start(ctx: &egui::Context, p: Profile, s: &Settings) -> Self {
+        let result = Process::spawn(ctx.clone(), &p);
+        Self::pane(Some(p), s, result)
+    }
+
+    pub fn unavailable(s: &Settings, message: String) -> Self {
+        Self::pane(None, s, Err(anyhow::anyhow!(message)))
+    }
+
+    fn pane(profile: Option<Profile>, s: &Settings, result: Result<Process>) -> Self {
+        let unavailable = profile.is_none();
+        let p = profile.unwrap_or_else(|| Profile {
+            name: "Launch failed".into(),
+            ..Default::default()
+        });
         let events = Events::default();
         let term = Term::new(config(s.history), &TermSize::new(100, 30), events.clone());
-        let (process, error) = match Process::spawn(ctx.clone(), &p) {
+        let (process, error) = match result {
             Ok(proc) => (Some(proc), None),
             Err(e) => (None, Some(format!("{e:#}"))),
         };
         Self {
+            unavailable,
             profile: p,
             term,
             parser: Processor::new(),
