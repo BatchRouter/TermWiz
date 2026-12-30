@@ -315,7 +315,7 @@ impl App {
  ui.label("Native Rust terminal with Alacritty, portable-pty, DesignWiz and CoreWiz. No telemetry or automatic session logs.");
  ui.hyperlink_to("Source and feature guide","https://github.com/BatchRouter/TermWiz");
  if let Ok(path)=Settings::path(){ui.label(path.display().to_string());}
- if !self.can_save{Notice::error("Settings are read-only. Check the settings file and restart.").show(ui);}
+ if !self.can_save{Notice::error("Changes only apply to this window. Reopen TermWiz to use the saved settings.").show(ui);}
  if ui.add(Button::secondary(Icon::Refresh,"Reset preferences")).clicked(){self.question=Some(Question::Reset)}
  });}
  }

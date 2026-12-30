@@ -1009,8 +1009,8 @@ impl App {
             self.ctx.request_repaint_after(Duration::from_millis(460));
             return;
         }
-        if let Err(e) = self.s.save() {
-            self.notice(format!("Could not save settings. {e}"));
+        if let Err(e) = self.s.save(&self.saved) {
+            self.notice(format!("Settings are temporary in this window. {e}"));
             self.can_save = false;
         } else {
             self.saved = self.s.clone();
@@ -1098,7 +1098,11 @@ impl eframe::App for App {
         if self.settings {
             let close = wiz_ui::settings::SettingsWindow::new()
                 .size(900., 590.)
-                .footer("Changes apply immediately and save on this device.")
+                .footer(if self.can_save {
+                    "Changes apply immediately and save on this device."
+                } else {
+                    "Saving is disabled in this window. Copy your edits before reopening TermWiz."
+                })
                 .keep_open(
                     editing
                         || self.capture.is_some()

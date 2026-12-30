@@ -56,6 +56,8 @@ Use Command for app shortcuts on Mac. Ctrl+C without a selection sends an interr
 
 ## Features
 
+**Using multiple windows.** Each window keeps the settings it opened with. For example, changing zoom in one window preserves snippets saved in another. If two windows edit the same setting or collection, the first save wins. TermWiz warns the other window and keeps its edits temporary for that session. Copy any unsaved snippets before reopening the app. Profiles and the default shell are saved together.
+
 [Explore 100 features](docs/features.md) including custom ANSI colors, keyboard remapping, profile environments, snippets, adjustable scrollback, regex search, workspaces and split views. Settings changes save locally. The app has no telemetry, shell history database or cloud account. Read the [security notes](SECURITY.md) before using custom profiles.
 
 ![TermWiz palette and ANSI settings](docs/colors.png)
