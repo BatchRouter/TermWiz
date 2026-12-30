@@ -46,13 +46,18 @@ fn main() {
     let mut profile = None;
     let mut folder = None;
     match arg.as_ref().and_then(|s| s.to_str()) {
-        Some("--profile") => profile = args.next().map(|n| n.to_string_lossy().to_string()),
+        Some("--profile") => {
+            profile = Some(
+                args.next()
+                    .and_then(|n| n.into_string().ok())
+                    .unwrap_or_default(),
+            )
+        }
         Some("--help") => {
             println!("termwiz [folder | --profile NAME | --list-profiles | --version]");
             return;
         }
-        Some(_) => folder = arg.map(PathBuf::from),
-        None => {}
+        _ => folder = arg.map(PathBuf::from),
     }
     let (s, error) = match Settings::load() {
         Ok(s) => (s, None),
@@ -128,13 +133,19 @@ impl Tab {
             p.profile.name.clone()
         }
     }
-    fn layout(&self) -> Layout {
-        Layout {
+    fn layout(&self) -> Option<Layout> {
+        let profiles: Vec<_> = self
+            .panes
+            .iter()
+            .filter(|p| !p.unavailable)
+            .map(|p| p.profile.name.clone())
+            .collect();
+        (!profiles.is_empty()).then(|| Layout {
             title: self.name.clone(),
-            profiles: self.panes.iter().map(|p| p.profile.name.clone()).collect(),
+            profiles,
             vertical: self.vertical,
             ratio: self.ratio,
-        }
+        })
     }
 }
 #[derive(PartialEq, Clone, Copy)]
@@ -252,25 +263,45 @@ impl App {
                 ..Default::default()
             });
         }
-        let mut p = app.default_profile();
-        if let Some(name) = profile {
-            if let Some(found) = app.profiles().find(|p| p.name == name).cloned() {
-                p = found
-            } else {
-                app.notice(format!("Missing profile {name}"))
+        match app.starting_profile(profile.as_deref(), folder) {
+            Ok(p) => app.new_tab(p),
+            Err(message) => {
+                let pane = Session::unavailable(&app.s, message);
+                app.tabs.push(Tab::new(pane));
             }
         }
-        if let Some(path) = folder {
-            if let Ok(dir) = path.canonicalize()
-                && dir.is_dir()
-            {
-                p.cwd = dir
-            } else {
-                app.notice("Starting folder unavailable")
-            }
-        }
-        app.new_tab(p);
         app
+    }
+
+    fn starting_profile(
+        &self,
+        name: Option<&str>,
+        folder: Option<PathBuf>,
+    ) -> Result<Profile, String> {
+        let mut p = match name {
+            Some(name) if name.trim().is_empty() => {
+                return Err("Supply a profile name after --profile or choose New tab.".into());
+            }
+            Some(name) => self
+                .profiles()
+                .find(|p| p.name == name)
+                .cloned()
+                .ok_or_else(|| {
+                    "Profile unavailable. Choose a shell from New tab or check --list-profiles."
+                        .to_owned()
+                })?,
+            None => self.default_profile(),
+        };
+        if let Some(path) = folder {
+            p.cwd = path
+                .canonicalize()
+                .ok()
+                .filter(|dir| dir.is_dir())
+                .ok_or_else(|| {
+                    "Starting folder unavailable. Check the path or choose New tab.".to_owned()
+                })?;
+        }
+        Ok(p)
     }
     fn discover(&mut self) {
         self.profiles = config::discover();
@@ -338,6 +369,16 @@ impl App {
         t.at = t.panes.len();
         t.panes.push(pane)
     }
+    fn save_workspace(&mut self, name: String) {
+        let layouts: Vec<_> = self.tabs.iter().filter_map(Tab::layout).collect();
+        if layouts.is_empty() {
+            self.notice("Open a shell profile before saving a workspace.");
+            return;
+        }
+        self.s.layouts.retain(|(n, _)| *n != name);
+        self.s.layouts.push((name, layouts));
+        self.notice("Workspace saved");
+    }
     fn open_layout(&mut self, l: Layout) {
         let ps: Vec<_> = l
             .profiles
@@ -358,10 +399,12 @@ impl App {
         t.ratio = l.ratio.clamp(0.2, 0.8);
     }
     fn close_tab(&mut self, i: usize) {
-        if self.closed.len() >= 20 {
-            self.closed.remove(0);
+        if let Some(layout) = self.tabs.remove(i).layout() {
+            if self.closed.len() >= 20 {
+                self.closed.remove(0);
+            }
+            self.closed.push(layout);
         }
-        self.closed.push(self.tabs.remove(i).layout());
         if self.tabs.is_empty() {
             self.new_tab(self.default_profile())
         } else if i < self.at || self.at == self.tabs.len() {
@@ -509,7 +552,13 @@ impl App {
                     self.notice(e.to_string())
                 }
             }
-            "Duplicate tab" => self.open_layout(self.tab().layout()),
+            "Duplicate tab" => {
+                if let Some(layout) = self.tab().layout() {
+                    self.open_layout(layout)
+                } else {
+                    self.notice("Choose a shell from New tab first.")
+                }
+            }
             "Reopen tab" => {
                 if let Some(l) = self.closed.pop() {
                     self.open_layout(l)
@@ -543,6 +592,9 @@ impl App {
             "Cycle tab color" => self.tab_mut().color = (self.tab().color + 1) % 7,
             "Rename tab" => self.overlay(Overlay::Rename),
             "Save workspace" => self.overlay(Overlay::Workspace),
+            "Split right" | "Split below" | "Restart shell" if self.pane().unavailable => {
+                self.notice("Choose a shell from New tab first.")
+            }
             "Split right" | "Split below" => {
                 self.split(a == "Split right", self.pane().profile.clone())
             }
@@ -698,6 +750,82 @@ mod tests {
             font: PathBuf::new(),
         }
     }
+    #[test]
+    fn unavailable_launch_requests_never_fall_back_to_a_shell() {
+        let mut a = app(&egui::Context::default());
+        a.profiles.push(Profile {
+            name: "Default".into(),
+            exe: PathBuf::from("synthetic-executable"),
+            ..Default::default()
+        });
+        assert_eq!(a.starting_profile(None, None).unwrap().name, "Default");
+        let error = a.starting_profile(Some("Missing"), None).unwrap_err();
+        let missing = Session::unavailable(&a.s, error);
+        assert!(missing.pid().is_none() && !missing.running());
+        assert!(
+            missing
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("--list-profiles")
+        );
+        assert!(a.starting_profile(Some(""), None).is_err());
+        let temp = tempfile::tempdir().unwrap();
+        assert!(
+            a.starting_profile(None, Some(temp.path().join("missing")))
+                .is_err()
+        );
+        let valid = a
+            .starting_profile(Some("Default"), Some(temp.path().into()))
+            .unwrap();
+        assert_eq!(valid.cwd, temp.path().canonicalize().unwrap());
+    }
+
+    #[test]
+    fn unavailable_panes_never_resolve_as_named_profiles_or_replace_workspaces() {
+        let mut a = app(&egui::Context::default());
+        // These synthetic profiles have no executable. Resolving the wrong one
+        // is observable as an extra pane even though neither can run a process.
+        for name in ["Launch failed", "Saved"] {
+            a.s.custom.push(Profile {
+                name: name.into(),
+                ..Default::default()
+            });
+        }
+        a.tabs[0] = Tab::new(Session::unavailable(&a.s, "Missing".into()));
+        let previous = Layout {
+            title: "Keep".into(),
+            profiles: vec!["Saved".into()],
+            vertical: true,
+            ratio: 0.5,
+        };
+        a.s.layouts.push(("Work".into(), vec![previous.clone()]));
+        a.save_workspace("Work".into());
+        assert_eq!(a.s.layouts.len(), 1);
+        assert!(a.s.layouts[0].1 == [previous]);
+        for action in ["Duplicate tab", "Split right", "Restart shell"] {
+            a.action(action);
+            assert_eq!(a.tabs.len(), 1);
+            assert!(a.tab().layout().is_none());
+        }
+        a.new_tab(a.s.custom[1].clone());
+        a.tabs[1]
+            .panes
+            .push(Session::unavailable(&a.s, "Missing".into()));
+        a.save_workspace("Work".into());
+        assert_eq!(a.s.layouts[0].1.len(), 1);
+        let saved = a.s.layouts[0].1[0].clone();
+        assert_eq!(saved.profiles, ["Saved"]);
+        a.close_tab(0);
+        assert!(a.closed.is_empty());
+        a.action("Reopen tab");
+        assert_eq!(a.tabs.len(), 1);
+        a.open_layout(saved);
+        assert_eq!(a.tab().panes.len(), 1);
+        assert_eq!(a.pane().profile.name, "Saved");
+        assert!(!a.pane().running());
+    }
+
     fn frame(app: &mut App, events: Vec<Event>) {
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(

@@ -1,6 +1,6 @@
 [package]
 name = "termwiz"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 description = "A native, customizable terminal workspace for the Wiz family"
 license = "Apache-2.0"

@@ -793,11 +793,7 @@ impl App {
         if rename {
             self.tab_mut().name = name;
         } else {
-            self.s.layouts.retain(|(n, _)| *n != name);
-            self.s
-                .layouts
-                .push((name, self.tabs.iter().map(Tab::layout).collect()));
-            self.notice("Workspace saved");
+            self.save_workspace(name);
         }
     }
     fn popup(&mut self, ui: &mut Ui, o: Overlay) {
