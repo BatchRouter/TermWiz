@@ -339,11 +339,14 @@ impl Session {
             } else {
                 Notice::error(&msg)
             };
-            if notice.compact().action("Restart shell").show(&mut strip)
-                == Some(NoticeAnswer::Action)
-            {
-                *action = Some("Restart shell".into());
-                // It restarts this pane, not the one that has the keyboard.
+            let recovery = if self.unavailable {
+                "New tab"
+            } else {
+                "Restart shell"
+            };
+            if notice.compact().action(recovery).show(&mut strip) == Some(NoticeAnswer::Action) {
+                *action = Some(recovery.into());
+                // Route the action through the pane that owns the notice.
                 clicked = true;
             }
         }

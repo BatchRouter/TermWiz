@@ -62,7 +62,7 @@ Use Command for app shortcuts on Mac. Ctrl+C without a selection sends an interr
 
 ![TermWiz palette and ANSI settings](docs/colors.png)
 
-`termwiz --list-profiles` shows discovered and saved profiles. `termwiz --profile "Command Prompt"` selects one. `termwiz .` opens the default profile in the current folder where supported. WSL profiles request the Linux home directory by default. TermWiz hosts terminal programs. Other graphical terminal emulators do not embed as tabs.
+`termwiz --list-profiles` shows discovered and saved profiles. `termwiz --profile "Command Prompt"` selects one. `termwiz .` opens the default profile in the current folder where supported. If the requested profile or folder is unavailable, the window shows an error and starts no shell. Check the name or path, or choose **New tab** for a fresh shell. Duplicate, Reopen and saved workspaces skip unavailable panes. A window containing only launch errors cannot replace a saved workspace. WSL profiles request the Linux home directory by default. TermWiz hosts terminal programs. Other graphical terminal emulators do not embed as tabs.
 
 ## Research and testing
 

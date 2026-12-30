@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: BatchRouter/BuildWiz
-          ref: fbdfbb455fb08b9e60aa13e86c605d3d18d802aa # v1.8.2
+          ref: 83cfe2d883c37588e7b1f588e9f6d33621a33be5 # v1.8.4
           path: .buildwiz
           persist-credentials: false
       - run: |
