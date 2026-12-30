@@ -340,7 +340,10 @@ impl Settings {
             .join("settings.json"))
     }
     pub fn load() -> Result<Self> {
-        let path = Self::path()?;
+        Self::load_at(&Self::path()?)
+    }
+
+    fn load_at(path: &Path) -> Result<Self> {
         if !path.try_exists()? {
             return Ok(Self::default());
         }
@@ -355,16 +358,204 @@ impl Settings {
         s.height = s.height.clamp(440., 2160.);
         Ok(s)
     }
-    pub fn save(&self) -> Result<()> {
-        let path = Self::path()?;
+    pub fn save(&self, before: &Self) -> Result<()> {
+        self.save_at(&Self::path()?, before)
+    }
+
+    fn save_at(&self, path: &Path, before: &Self) -> Result<()> {
         fs::create_dir_all(path.parent().unwrap())?;
-        wiz_base::save::replace(&path, &serde_json::to_vec_pretty(self)?)?;
+        // CoreWiz replaces settings.json atomically. Lock its stable neighbor
+        // through the entire read/merge/replace, including the first save.
+        let lock = fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path.with_extension("lock"))?;
+        lock.lock()?;
+        let mut disk = Self::load_at(path)?;
+        disk.merge(before, self)?;
+        wiz_base::save::replace(path, &serde_json::to_vec_pretty(&disk)?)?;
+        Ok(())
+    }
+
+    // Keep a window's running shells and editors stable. Only local changes
+    // relative to that window's last save are applied to the latest file.
+    fn merge(&mut self, before: &Self, edited: &Self) -> Result<()> {
+        // A renamed or removed profile can also change the default shell.
+        // Treat these as one choice, even if only one field changed locally.
+        if edited.default != before.default || edited.custom != before.custom {
+            ensure!(
+                (self.default == before.default && self.custom == before.custom)
+                    || (self.default == edited.default && self.custom == edited.custom),
+                "Another window changed the profiles. Reopen TermWiz to see the saved profiles."
+            );
+        }
+        macro_rules! fields {
+            ($($name:ident),+ $(,)?) => {$(
+                if edited.$name != before.$name {
+                    ensure!(
+                        self.$name == before.$name || self.$name == edited.$name,
+                        "Another window changed {}. Reopen TermWiz to see the saved settings.",
+                        stringify!($name)
+                    );
+                    self.$name.clone_from(&edited.$name);
+                }
+            )+};
+        }
+        fields!(
+            default,
+            custom,
+            snippets,
+            size,
+            spacing,
+            padding,
+            font,
+            colors,
+            cursor,
+            blink,
+            bright,
+            dim,
+            history,
+            speed,
+            status,
+            clock,
+            pid,
+            title,
+            bell,
+            auto_copy,
+            paste_right,
+            warn,
+            follow,
+            confirm,
+            mouse,
+            scrollbars,
+            top,
+            maximized,
+            width,
+            height,
+            shell_theme,
+            exit_close,
+            keys,
+            layouts,
+        );
         Ok(())
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stale_window_preserves_profiles_snippets_and_later_edits() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        let original = Settings::default();
+        let mut a = original.clone();
+        let mut b = original.clone();
+        a.custom.push(Profile {
+            name: "Test".into(),
+            ..Default::default()
+        });
+        a.default = "Test".into();
+        a.snippets.push(("Status".into(), "git status".into()));
+        a.save_at(&path, &original)?;
+        b.size = 23.;
+        b.save_at(&path, &original)?;
+        let mut next = a.clone();
+        next.clock = !a.clock;
+        next.save_at(&path, &a)?;
+        let disk = Settings::load_at(&path)?;
+        assert!(disk.custom == a.custom && disk.snippets == a.snippets);
+        assert_eq!(disk.size, 23.);
+        assert_eq!(disk.default, "Test");
+        assert_eq!(disk.clock, next.clock);
+        Ok(())
+    }
+
+    #[test]
+    fn conflicting_saves_keep_the_entire_first_edit() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        let base = Settings::default();
+        let mut a = base.clone();
+        let mut b = base.clone();
+        a.snippets.push(("List".into(), "ls".into()));
+        b.snippets.push(("Inspect".into(), "pwd".into()));
+        b.size = 34.;
+        a.save_at(&path, &base)?;
+        let bytes = fs::read(&path)?;
+        assert!(b.save_at(&path, &base).is_err());
+        assert_eq!(fs::read(&path)?, bytes);
+        // A concurrent save of the same value is harmless.
+        b.snippets.clone_from(&a.snippets);
+        b.save_at(&path, &base)?;
+        assert!(Settings::load_at(&path)? == b);
+        Ok(())
+    }
+
+    #[test]
+    fn stale_default_cannot_select_a_removed_profile() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        let empty = Settings::default();
+        let mut with_shell = empty.clone();
+        with_shell.custom.push(Profile {
+            name: "Local".into(),
+            ..Default::default()
+        });
+        with_shell.save_at(&path, &empty)?;
+        empty.save_at(&path, &with_shell)?;
+        let mut stale = with_shell.clone();
+        stale.default = "Local".into();
+        assert!(stale.save_at(&path, &with_shell).is_err());
+        assert!(Settings::load_at(&path)? == empty);
+        Ok(())
+    }
+
+    #[test]
+    fn parallel_first_saves_keep_both_edits() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        let ready = std::sync::Barrier::new(2);
+        std::thread::scope(|scope| -> Result<()> {
+            let a = scope.spawn(|| {
+                let local = Settings {
+                    size: 28.,
+                    ..Default::default()
+                };
+                ready.wait();
+                local.save_at(&path, &Settings::default())
+            });
+            let b = scope.spawn(|| {
+                let local = Settings {
+                    history: 22_222,
+                    ..Default::default()
+                };
+                ready.wait();
+                local.save_at(&path, &Settings::default())
+            });
+            a.join().unwrap()?;
+            b.join().unwrap()
+        })?;
+        let disk = Settings::load_at(&path)?;
+        assert_eq!((disk.size, disk.history), (28., 22_222));
+        Ok(())
+    }
+
+    #[test]
+    fn unreadable_newer_settings_are_never_overwritten() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.json");
+        fs::write(&path, b"incomplete")?;
+        let next = Settings {
+            size: 18.,
+            ..Default::default()
+        };
+        assert!(next.save_at(&path, &Settings::default()).is_err());
+        assert_eq!(fs::read(&path)?, b"incomplete");
+        Ok(())
+    }
     #[test]
     fn wsl_names() {
         let b: Vec<_> = "\u{feff}Ubuntu-24.04\r\nDev A\r\n--bad\r\n"
